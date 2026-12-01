@@ -1,0 +1,5 @@
+<resources>
+    <string name="app_name">Life Organizer</string>
+    <string name="widget_sticky_name">Sticky notes</string>
+    <string name="widget_sticky_description">Your pinned sticky notes</string>
+</resources>

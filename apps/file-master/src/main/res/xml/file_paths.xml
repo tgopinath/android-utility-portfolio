@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Results are written to the app's cache and leave it only when the user taps Share or Save. -->
+<paths>
+    <cache-path name="output" path="output/" />
+    <cache-path name="camera" path="camera/" />
+</paths>

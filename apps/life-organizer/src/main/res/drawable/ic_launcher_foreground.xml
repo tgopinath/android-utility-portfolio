@@ -1,0 +1,6 @@
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp" android:height="108dp" android:viewportWidth="108" android:viewportHeight="108">
+    <!-- Checklist card -->
+    <path android:fillColor="#FFFFFF" android:pathData="M38,30h32a6,6 0,0 1,6 6v36a6,6 0,0 1,-6 6h-32a6,6 0,0 1,-6 -6v-36a6,6 0,0 1,6 -6z"/>
+    <path android:fillColor="#6D4AE8" android:pathData="M39.5,42.5l2.5,2.5l5,-5l1.6,1.6l-6.6,6.6l-4.1,-4.1zM51,42h18v3.5h-18zM39.5,55.5l2.5,2.5l5,-5l1.6,1.6l-6.6,6.6l-4.1,-4.1zM51,55h18v3.5h-18zM40,66h8v3.5h-8zM51,66h12v3.5h-12z"/>
+</vector>

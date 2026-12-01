@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Receipts stay app-private; they leave the app only when the user taps Open or Share. -->
+<paths>
+    <files-path name="receipts" path="receipts/" />
+    <cache-path name="camera" path="camera/" />
+</paths>

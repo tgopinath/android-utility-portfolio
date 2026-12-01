@@ -1,0 +1,7 @@
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp" android:height="108dp" android:viewportWidth="108" android:viewportHeight="108">
+    <!-- House with a leaf in the doorway -->
+    <path android:fillColor="#FFFFFF" android:pathData="M54,30l24,20v4h-5v22h-38v-22h-5v-4z"/>
+    <path android:fillColor="#2F7D4F" android:pathData="M54,52c-6,2 -8,8 -6,14c6,0 10,-4 10,-10c0,-1.5 -0.5,-3 -1,-4c-1,0 -2,0 -3,0z"/>
+    <path android:fillColor="#2F7D4F" android:pathData="M48.6,66.6l6.2,-9.2l0.9,0.6l-6.2,9.2z"/>
+</vector>

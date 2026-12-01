@@ -1,0 +1,5 @@
+<resources>
+    <string name="app_name">Time Tools</string>
+    <string name="widget_countdown_name">Countdowns</string>
+    <string name="widget_countdown_description">Days left to your upcoming events</string>
+</resources>

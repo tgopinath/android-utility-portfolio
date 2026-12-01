@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Only these app-private folders can be shared with other apps, and only when the user taps Share/Open. -->
+<paths>
+    <files-path name="voice" path="voice/" />
+    <files-path name="documents" path="documents/" />
+    <cache-path name="shared" path="shared/" />
+</paths>
