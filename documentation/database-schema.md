@@ -13,7 +13,7 @@ Schemas are exported to `shared/database/schemas/` for migration tests.
 
 ## Preferences (DataStore `user_preferences`)
 
-themeMode, onboardingCompleted, notificationsEnabled, analyticsEnabled, use24HourClock, premiumPurchased, adFreeUntil, languageTag.
+themeMode, onboardingCompleted, notificationsEnabled, analyticsEnabled, use24HourClock, premiumPurchased, languageTag.
 A corrupt file falls back to defaults instead of crashing.
 
 ## Feature databases

@@ -4,7 +4,6 @@ import androidx.compose.ui.graphics.Color
 import com.yourstudio.calculatorhub.BuildConfig
 import com.yourstudio.calculatorhub.tools.CalculatorHubTools
 import com.yourstudio.calculatorhub.tools.CalculatorHubContent
-import com.yourstudio.shared.ads.AdsConfig
 import com.yourstudio.shared.commonui.ToolContentProvider
 import com.yourstudio.shared.core.AppInfo
 import dagger.Module
@@ -54,12 +53,6 @@ object AppModule {
         Room.databaseBuilder(context, CalculatorHubDatabase::class.java, CalculatorHubDatabase.NAME).build()
 
     @Provides fun currencyDao(db: CalculatorHubDatabase) = db.currency()
-
-    @Provides
-    @Singleton
-    fun adsConfig(): AdsConfig =
-        if (BuildConfig.USE_TEST_ADS) AdsConfig.Test
-        else AdsConfig.fromBuildConfig(BuildConfig.ADMOB_BANNER_ID, BuildConfig.ADMOB_INTERSTITIAL_ID, BuildConfig.ADMOB_REWARDED_ID, BuildConfig.ADMOB_NATIVE_ID)
 }
 
 @Module

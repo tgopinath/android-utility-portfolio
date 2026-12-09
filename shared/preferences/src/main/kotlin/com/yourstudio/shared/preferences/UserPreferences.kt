@@ -5,7 +5,6 @@ import androidx.datastore.preferences.core.Preferences
 import androidx.datastore.preferences.core.booleanPreferencesKey
 import androidx.datastore.preferences.core.edit
 import androidx.datastore.preferences.core.emptyPreferences
-import androidx.datastore.preferences.core.longPreferencesKey
 import androidx.datastore.preferences.core.stringPreferencesKey
 import com.yourstudio.shared.designsystem.theme.ThemeMode
 import kotlinx.coroutines.flow.Flow
@@ -23,12 +22,8 @@ data class UserPreferences(
     val use24HourClock: Boolean = false,
     /** Unlocked through Google Play Billing once it is configured; never set by the app itself. */
     val premiumPurchased: Boolean = false,
-    /** Epoch millis until which ads are switched off after the user chose to watch a rewarded ad. */
-    val adFreeUntil: Long = 0L,
     val languageTag: String = "",
-) {
-    fun adsDisabled(now: Long = System.currentTimeMillis()) = premiumPurchased || adFreeUntil > now
-}
+)
 
 @Singleton
 class UserPreferencesRepository @Inject constructor(private val store: DataStore<Preferences>) {
@@ -40,7 +35,6 @@ class UserPreferencesRepository @Inject constructor(private val store: DataStore
         val analytics = booleanPreferencesKey("analytics_enabled")
         val clock24 = booleanPreferencesKey("use_24h_clock")
         val premium = booleanPreferencesKey("premium_purchased")
-        val adFreeUntil = longPreferencesKey("ad_free_until")
         val language = stringPreferencesKey("language_tag")
     }
 
@@ -55,7 +49,6 @@ class UserPreferencesRepository @Inject constructor(private val store: DataStore
                 analyticsEnabled = p[Keys.analytics] ?: true,
                 use24HourClock = p[Keys.clock24] ?: false,
                 premiumPurchased = p[Keys.premium] ?: false,
-                adFreeUntil = p[Keys.adFreeUntil] ?: 0L,
                 languageTag = p[Keys.language] ?: "",
             )
         }
@@ -66,7 +59,6 @@ class UserPreferencesRepository @Inject constructor(private val store: DataStore
     suspend fun setAnalyticsEnabled(enabled: Boolean) = store.edit { it[Keys.analytics] = enabled }
     suspend fun setUse24HourClock(enabled: Boolean) = store.edit { it[Keys.clock24] = enabled }
     suspend fun setPremiumPurchased(purchased: Boolean) = store.edit { it[Keys.premium] = purchased }
-    suspend fun grantAdFreeUntil(epochMillis: Long) = store.edit { it[Keys.adFreeUntil] = epochMillis }
     suspend fun setLanguageTag(tag: String) = store.edit { it[Keys.language] = tag }
 
     /** Part of "Delete all my data": resets every preference to its default. */

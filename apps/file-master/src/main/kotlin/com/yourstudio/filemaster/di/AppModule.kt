@@ -10,7 +10,6 @@ import com.yourstudio.filemaster.data.FileDatabase
 import com.yourstudio.filemaster.data.FileEraser
 import com.yourstudio.filemaster.tools.FileMasterContent
 import com.yourstudio.filemaster.tools.FileMasterTools
-import com.yourstudio.shared.ads.AdsConfig
 import com.yourstudio.shared.commonui.AppDataEraser
 import com.yourstudio.shared.commonui.ToolContentProvider
 import com.yourstudio.shared.core.AppInfo
@@ -55,17 +54,10 @@ object AppModule {
 
     @Provides @Singleton fun tools(): ToolContentProvider = FileMasterContent
 
-
     @Provides
     @Singleton
     fun database(@ApplicationContext context: Context): FileDatabase =
         Room.databaseBuilder(context, FileDatabase::class.java, FileDatabase.NAME).build()
-
-    @Provides
-    @Singleton
-    fun adsConfig(): AdsConfig =
-        if (BuildConfig.USE_TEST_ADS) AdsConfig.Test
-        else AdsConfig.fromBuildConfig(BuildConfig.ADMOB_BANNER_ID, BuildConfig.ADMOB_INTERSTITIAL_ID, BuildConfig.ADMOB_REWARDED_ID, BuildConfig.ADMOB_NATIVE_ID)
 }
 
 @Module

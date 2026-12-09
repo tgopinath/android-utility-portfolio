@@ -8,7 +8,7 @@
 - [x] Delete all my data in Settings
 - [x] Analytics opt-out toggle; events contain tool ids only, never user input
 - [x] Firebase is inactive without `google-services.json`
-- [x] Ad consent via UMP before any ad request
+- [x] No ads and no advertising SDK in any app; the advertising ID is not used (AD_ID and Ad Services permissions are stripped from the merged manifest)
 - [x] Permissions requested only when the feature is used, with rationale first (notifications done; camera/mic/location/files/usage access per tool later)
 - [x] Apps without reminders strip POST_NOTIFICATIONS from the merged manifest (Calculator Hub)
 - [x] Backups use Android's own encrypted backup only
@@ -16,7 +16,7 @@
 
 ## Data safety (Calculator Hub, draft)
 
-Collected by third-party SDKs: device/advertising ID (AdMob: advertising, fraud prevention), app interactions + crash logs (Firebase, if enabled; analytics, diagnostics). Not collected by the app itself: no personal info, financial info, files or location. The Currency Converter downloads public rates from api.frankfurter.dev; no user data is sent, but the service sees the device's IP address like any web request (disclose in the privacy policy). Data encrypted in transit (SDKs). Users can request deletion: yes, in-app.
+Collected by third-party SDKs: app interactions + crash logs (Firebase, if enabled; analytics, diagnostics). Not collected by the app itself: no personal info, financial info, files or location. The Currency Converter downloads public rates from api.frankfurter.dev; no user data is sent, but the service sees the device's IP address like any web request (disclose in the privacy policy). Data encrypted in transit (SDKs). Users can request deletion: yes, in-app.
 
 ## Life Organizer permissions
 
@@ -24,7 +24,7 @@ Collected by third-party SDKs: device/advertising ID (AdMob: advertising, fraud 
 |---|---|---|
 | POST_NOTIFICATIONS | Reminders | After saving a reminder (the reminder is saved either way) |
 | RECORD_AUDIO | Voice Notes | First tap on Record, after an explanation |
-| INTERNET, ACCESS_NETWORK_STATE | Ads; downloading the scanner modules | Install time (normal permissions) |
+| INTERNET, ACCESS_NETWORK_STATE | Downloading the scanner modules | Install time (normal permissions) |
 
 No CAMERA or storage permission: scanning uses Google Play services' own scanner screens, and files are saved through the system save dialog or kept in app-private storage.
 
@@ -44,7 +44,7 @@ Every permission is asked for inside the tool that needs it, after an explanatio
 
 | Permission | Tool | Notes |
 |---|---|---|
-| INTERNET, ACCESS_NETWORK_STATE | Speed test, ads | Speed test talks only to Cloudflare's speed-test endpoints (they see the IP address, like any request) |
+| INTERNET, ACCESS_NETWORK_STATE | Speed test | Speed test talks only to Cloudflare's speed-test endpoints (they see the IP address, like any request) |
 | ACCESS_WIFI_STATE, CHANGE_WIFI_STATE | Wi-Fi Analyzer | Read and refresh nearby networks |
 | NEARBY_WIFI_DEVICES (`neverForLocation`) | Wi-Fi Analyzer, Android 13+ | Lists networks without location |
 | ACCESS_FINE_LOCATION / COARSE | Wi-Fi Analyzer | Android 12 and older (required to list Wi-Fi); on 13+ only if the user taps “Show network name”. Location itself is never read or stored |
@@ -75,7 +75,7 @@ Medicine Reminder stores only what the user types (name, dose text, times); it n
 | Permission | Tool | Notes |
 |---|---|---|
 | RECORD_AUDIO | Speech to Text | Asked when the user first taps "Start speaking". Audio goes to the phone's speech service (may be online unless "Prefer offline"); File Master never stores audio |
-| INTERNET, ACCESS_NETWORK_STATE | Ads; ML Kit model download via Play services | No file content is uploaded by File Master |
+| INTERNET, ACCESS_NETWORK_STATE | ML Kit model download via Play services | No file content is uploaded by File Master |
 
 No storage permissions and no `MANAGE_EXTERNAL_STORAGE`: files come from the system pickers (Storage Access Framework). File Manager and Duplicate Finder only see folders the user adds; access can be removed in the app (and "Delete all my data" releases it).
 No CAMERA permission: OCR photos are taken with the system camera app. Results are written to the app cache and leave the app only through Save (system "Save as"/folder picker) or Share.

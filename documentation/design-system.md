@@ -29,4 +29,4 @@ AppHeader · BottomNavigation · ToolCard · ToolChipCard · SearchBar · InputF
 ResultCard (headline + lines + disclaimer note + copy/share) · PrimaryButton · SecondaryButton · FormActions ·
 SegmentedPicker · ChipPicker · HistoryList · EmptyState · ErrorState · InfoBanner · ConfirmationDialog ·
 BottomSheet · ThemeSelector · DateField · TimeField · DropdownPicker · PremiumBanner · ToolBody (max 640dp column for tablets) ·
-SettingsScreen (common-ui) · AdContainer / NativeAdCard (ads).
+SettingsScreen (common-ui).

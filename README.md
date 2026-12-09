@@ -1,13 +1,15 @@
 # Android Utility Portfolio
 
 Seven independent Android apps (100 utilities) on one shared foundation.
-Kotlin · Jetpack Compose · MVVM + clean layering · Hilt · Room · DataStore · WorkManager · AdMob · Firebase.
+Kotlin · Jetpack Compose · MVVM + clean layering · Hilt · Room · DataStore · WorkManager · Firebase.
+
+No ads in any app.
 
 ## Status (2026-11-30)
 
 | Area | State |
 |---|---|
-| Shared foundation (8 modules) | Built, tested |
+| Shared foundation (7 modules) | Built, tested |
 | Calculator Hub | All 15 tools done; debug + release builds; checked on emulator |
 | Life Organizer | All 15 tools done; debug build; dashboard checked on emulator |
 | Time Tools | All 15 tools done; debug + release builds; not yet run on a device |
@@ -41,7 +43,6 @@ shared/design-system    tokens, theme, reusable components
 shared/preferences      DataStore user preferences
 shared/database         Room: favourites, recents, history
 shared/notifications    reminder scheduling (WorkManager), channels, permission flow
-shared/ads              AdMob + UMP consent, banner/native/interstitial/rewarded
 shared/analytics        Firebase Analytics/Crashlytics (no-op without config)
 shared/common-ui        app shell: onboarding, dashboard, search, favourites, history, settings
 apps/calculator-hub     App 01
@@ -50,11 +51,11 @@ apps/time-tools         App 04
 apps/phone-toolkit      App 05
 apps/file-master        App 06
 apps/home-assistant     App 07
-documentation/          architecture, design system, data, ads, privacy, release
+documentation/          architecture, design system, data, privacy, release
 ```
 
 ## Before publishing
 
 Package names are `com.gopinath.<app>` (`portfolio.appIdPrefix`); they can't change after the first Play upload.
-Add the upload keystore, privacy-policy URL, contact email, AdMob and Firebase values as described in
+Add the upload keystore, privacy-policy URL, contact email and Firebase values as described in
 `documentation/play-store-release.md`. Release builds stop and list anything still missing.

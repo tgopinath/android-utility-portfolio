@@ -1,5 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
-<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools">
 
     <uses-permission android:name="android.permission.INTERNET" />
     <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
@@ -27,6 +28,11 @@
         </intent>
     </queries>
 
+    <!-- No ads: strip the advertising ID permissions that Firebase Analytics would otherwise merge in. -->
+    <uses-permission android:name="com.google.android.gms.permission.AD_ID" tools:node="remove" />
+    <uses-permission android:name="android.permission.ACCESS_ADSERVICES_AD_ID" tools:node="remove" />
+    <uses-permission android:name="android.permission.ACCESS_ADSERVICES_ATTRIBUTION" tools:node="remove" />
+
     <application
         android:name=".HomeAssistantApp"
         android:allowBackup="true"
@@ -39,7 +45,8 @@
         android:localeConfig="@xml/locales_config"
         android:theme="@style/Theme.App.Starting">
 
-        <meta-data android:name="com.google.android.gms.ads.APPLICATION_ID" android:value="${admobAppId}" />
+        <meta-data android:name="google_analytics_adid_collection_enabled" android:value="false" />
+
 
         <activity
             android:name=".MainActivity"

@@ -11,7 +11,6 @@ dependencies {
     api(project(":shared:preferences"))
     api(project(":shared:database"))
     api(project(":shared:notifications"))
-    api(project(":shared:ads"))
     api(project(":shared:analytics"))
     api(libs.androidx.activity.compose)
     api(libs.androidx.navigation.compose)

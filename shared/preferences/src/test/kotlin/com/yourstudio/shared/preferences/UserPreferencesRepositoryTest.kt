@@ -24,22 +24,19 @@ class UserPreferencesRepositoryTest {
         val p = repo(this).preferences.first()
         assertEquals(ThemeMode.SYSTEM, p.themeMode)
         assertFalse(p.onboardingCompleted)
-        assertFalse(p.adsDisabled())
+        assertFalse(p.premiumPurchased)
     }
 
     @Test fun writesPersist() = runTest(UnconfinedTestDispatcher()) {
         val r = repo(this)
         r.setThemeMode(ThemeMode.DARK)
         r.setOnboardingCompleted()
-        r.grantAdFreeUntil(System.currentTimeMillis() + 60_000)
+        r.setPremiumPurchased(true)
         val p = r.preferences.first()
         assertEquals(ThemeMode.DARK, p.themeMode)
         assertTrue(p.onboardingCompleted)
-        assertTrue(p.adsDisabled())
+        assertTrue(p.premiumPurchased)
         r.clear()
         assertEquals(UserPreferences(), r.preferences.first())
     }
-
-    @Test fun expiredRewardDoesNotDisableAds() =
-        assertFalse(UserPreferences(adFreeUntil = 1000).adsDisabled(now = 2000))
 }

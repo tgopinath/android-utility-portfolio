@@ -25,7 +25,6 @@ include(
     ":shared:preferences",
     ":shared:database",
     ":shared:notifications",
-    ":shared:ads",
     ":shared:analytics",
     ":shared:common-ui",
 )

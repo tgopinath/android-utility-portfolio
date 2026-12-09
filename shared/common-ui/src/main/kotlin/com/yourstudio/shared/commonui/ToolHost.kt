@@ -11,8 +11,8 @@ import androidx.core.content.getSystemService
 import com.yourstudio.shared.core.tool.ToolDefinition
 
 /**
- * What a tool screen can ask of the shared host. Tools stay free of navigation,
- * database and ad code.
+ * What a tool screen can ask of the shared host. Tools stay free of navigation
+ * and database code.
  */
 @Stable
 interface ToolHost {
