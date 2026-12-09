@@ -24,18 +24,8 @@ android {
     buildTypes {
         debug {
             applicationIdSuffix = ".debug"
-            // Google's published test IDs: https://developers.google.com/admob/android/test-ads
-            manifestPlaceholders["admobAppId"] = "ca-app-pub-3940256099942544~3347511713"
-            buildConfigField("boolean", "USE_TEST_ADS", "true")
-            listOf("BANNER", "INTERSTITIAL", "REWARDED", "NATIVE").forEach { buildConfigField("String", "ADMOB_${it}_ID", "\"\"") }
         }
         release {
-            // Real IDs come from ~/.gradle/gradle.properties (never committed). Missing IDs = no ads of that format.
-            manifestPlaceholders["admobAppId"] = prop("admob.$appKey.appId").ifBlank { "ca-app-pub-3940256099942544~3347511713" }
-            buildConfigField("boolean", "USE_TEST_ADS", "false")
-            listOf("BANNER", "INTERSTITIAL", "REWARDED", "NATIVE").forEach {
-                buildConfigField("String", "ADMOB_${it}_ID", "\"${prop("admob.$appKey.${it.lowercase()}")}\"")
-            }
             // Signing is configured only when the keystore properties exist (see documentation/play-store-release.md).
             val store = prop("release.storeFile")
             if (store.isNotBlank()) {

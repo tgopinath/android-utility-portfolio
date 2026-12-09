@@ -4,11 +4,11 @@
 
 ```
 apps/<app>  ─▶ shared/common-ui ─▶ design-system ─▶ core
-                     ├─▶ preferences, database, notifications, ads, analytics
+                     ├─▶ preferences, database, notifications, analytics
 ```
 
 - **core** has no Android UI dependencies beyond Compose types for icons. `ToolDefinition`, `AppInfo`, `ToolSearch`, `NumberFormats`, `Validate`.
-- **common-ui** is the whole app shell. An app provides three Hilt bindings — `AppInfo`, `ToolContentProvider`, `AdsConfig` — plus optionally `AppDataEraser` (for its own feature database) and its tool screens.
+- **common-ui** is the whole app shell. An app provides two Hilt bindings — `AppInfo` and `ToolContentProvider` — plus optionally `AppDataEraser` (for its own feature database) and its tool screens.
 - Each app is a normal `com.android.application` module with its own `applicationId`, version, icon, manifest and signing. Apps never depend on each other.
 
 ## Layers inside an app

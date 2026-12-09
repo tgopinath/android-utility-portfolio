@@ -1,6 +1,5 @@
 package com.yourstudio.shared.commonui
 
-import androidx.activity.compose.LocalActivity
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.consumeWindowInsets
@@ -32,7 +31,6 @@ import androidx.navigation.compose.composable
 import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
 import androidx.navigation.navArgument
-import com.yourstudio.shared.ads.AdsManager
 import com.yourstudio.shared.core.AppInfo
 import com.yourstudio.shared.designsystem.component.AppHeader
 import com.yourstudio.shared.designsystem.component.BottomNavItem
@@ -68,7 +66,6 @@ private val TopLevel = listOf(
 fun PortfolioAppHost(
     app: AppInfo,
     tools: ToolContentProvider,
-    ads: AdsManager,
     startRoute: String? = null,
     onRouteHandled: () -> Unit = {},
     vm: AppViewModel = hiltViewModel(),
@@ -79,17 +76,16 @@ fun PortfolioAppHost(
         if (!p.onboardingCompleted) {
             Box(Modifier.fillMaxSize()) { OnboardingScreen(app, vm::completeOnboarding) }
         } else {
-            MainNav(app, tools, ads, startRoute, onRouteHandled)
+            MainNav(app, tools, startRoute, onRouteHandled)
         }
     }
 }
 
 @Composable
-private fun MainNav(app: AppInfo, tools: ToolContentProvider, ads: AdsManager, startRoute: String?, onRouteHandled: () -> Unit) {
+private fun MainNav(app: AppInfo, tools: ToolContentProvider, startRoute: String?, onRouteHandled: () -> Unit) {
     val nav = rememberNavController()
     val entry by nav.currentBackStackEntryAsState()
     val route = entry?.destination?.route
-    val activity = LocalActivity.current
     LaunchedEffect(startRoute) {
         if (startRoute == null) return@LaunchedEffect
         // Only tool routes are accepted from intents; anything else is ignored.
@@ -118,11 +114,11 @@ private fun MainNav(app: AppInfo, tools: ToolContentProvider, ads: AdsManager, s
     ) { padding ->
         // consumeWindowInsets: tool screens have their own Scaffold/top bar and must not add the status bar twice.
         NavHost(nav, startDestination = Routes.HOME, modifier = Modifier.padding(padding).consumeWindowInsets(padding)) {
-            composable(Routes.HOME) { HomeScreen(app, ads, onOpenTool = { nav.navigate(Routes.tool(it)) }) }
+            composable(Routes.HOME) { HomeScreen(app, onOpenTool = { nav.navigate(Routes.tool(it)) }) }
             composable(Routes.FAVORITES) { FavoritesScreen(app, onOpenTool = { nav.navigate(Routes.tool(it)) }) }
             composable(Routes.HISTORY) { HistoryScreen(app, onOpen = { t, h -> nav.navigate(Routes.tool(t, h)) }) }
-            composable(Routes.SETTINGS) { SettingsScreen(app, ads, onOpenPremium = { nav.navigate(Routes.PREMIUM) }, onOpenPrivacy = { nav.navigate(Routes.PRIVACY) }) }
-            composable(Routes.PREMIUM) { PremiumScreen(ads) }
+            composable(Routes.SETTINGS) { SettingsScreen(app, onOpenPremium = { nav.navigate(Routes.PREMIUM) }, onOpenPrivacy = { nav.navigate(Routes.PRIVACY) }) }
+            composable(Routes.PREMIUM) { PremiumScreen() }
             composable(Routes.PRIVACY) { PrivacyScreen(app) }
             composable(
                 Routes.TOOL,
@@ -133,11 +129,7 @@ private fun MainNav(app: AppInfo, tools: ToolContentProvider, ads: AdsManager, s
             ) { backStack ->
                 val toolId = backStack.arguments?.getString("toolId").orEmpty()
                 val historyId = backStack.arguments?.getLong("historyId")?.takeIf { it >= 0 }
-                ToolScreen(app, tools, toolId, historyId, onBack = {
-                    nav.popBackStack()
-                    // Leaving a tool is a natural break; the ads manager applies frequency caps.
-                    activity?.let(ads::onNaturalTransition)
-                })
+                ToolScreen(app, tools, toolId, historyId, onBack = { nav.popBackStack() })
             }
         }
     }

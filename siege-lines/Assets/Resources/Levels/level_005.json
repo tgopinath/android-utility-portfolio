@@ -1,0 +1,105 @@
+{
+ "name": "Hold the Bridge",
+ "seed": 5,
+ "theme": 0,
+ "buildings": [
+  {
+   "type": 3,
+   "x": 0,
+   "z": -6.4,
+   "owner": 1,
+   "troops": 22,
+   "level": 1
+  },
+  {
+   "type": 0,
+   "x": -2.5,
+   "z": -5,
+   "owner": 1,
+   "troops": 8,
+   "level": 1
+  },
+  {
+   "type": 2,
+   "x": -2.4,
+   "z": 0,
+   "owner": 0,
+   "troops": 12,
+   "level": 1
+  },
+  {
+   "type": 2,
+   "x": 2.4,
+   "z": 0,
+   "owner": 0,
+   "troops": 12,
+   "level": 1
+  },
+  {
+   "type": 0,
+   "x": 0,
+   "z": 0,
+   "owner": 0,
+   "troops": 6,
+   "level": 1
+  },
+  {
+   "type": 3,
+   "x": 0,
+   "z": 6.4,
+   "owner": 2,
+   "troops": 24,
+   "level": 1
+  },
+  {
+   "type": 0,
+   "x": 2.5,
+   "z": 5,
+   "owner": 2,
+   "troops": 8,
+   "level": 1
+  },
+  {
+   "type": 1,
+   "x": 2.8,
+   "z": -3,
+   "owner": 0,
+   "troops": 8,
+   "level": 1
+  },
+  {
+   "type": 1,
+   "x": -2.8,
+   "z": 3,
+   "owner": 0,
+   "troops": 8,
+   "level": 1
+  },
+  {
+   "type": 0,
+   "x": 0,
+   "z": -3,
+   "owner": 0,
+   "troops": 5,
+   "level": 1
+  },
+  {
+   "type": 0,
+   "x": 0,
+   "z": 3,
+   "owner": 0,
+   "troops": 5,
+   "level": 1
+  }
+ ],
+ "ai": [
+  {
+   "owner": 2,
+   "difficulty": 1
+  }
+ ],
+ "demo": false,
+ "campaign": 5,
+ "par": 0,
+ "subtitle": "Two towers guard the middle. Break through."
+}

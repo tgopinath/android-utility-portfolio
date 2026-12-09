@@ -8,10 +8,10 @@ Usage:  python3 build.py "<publisher name>" "<contact email>"
 """
 import html, os, sys
 
-UPDATED = "1 December 2026"
+UPDATED = "9 December 2026"
 
 COMMON_OFF_DEVICE = [
-    ("Google AdMob (ads)", "The free version shows ads from Google AdMob. Google may collect your device's advertising ID, IP address and ad interactions to show and measure ads and to prevent fraud. Where the law requires it, you are asked for consent first, and you can change it any time in Settings → Ad privacy choices. Google's policy: https://policies.google.com/privacy"),
+    ("No advertising", "The app shows no ads, contains no advertising SDK and does not use your device's advertising ID."),
     ("Firebase Analytics and Crashlytics (optional)", "If usage and crash reports are switched on in Settings, Google Firebase receives which tools you open and crash details. It never receives what you type, save or scan. You can switch this off in Settings at any time."),
 ]
 
@@ -74,7 +74,7 @@ def page(key, app, publisher, email):
 {body}
 {perm_html}
 <h2>Children</h2><p>{e(app['name'])} is meant for a general audience and is not designed for children under 13.</p>
-<h2>Deleting your data</h2><p>Settings → Delete all my data removes everything the app stored. Uninstalling the app also removes it. Ad and analytics data held by Google can be managed at https://myadcenter.google.com.</p>
+<h2>Deleting your data</h2><p>Settings → Delete all my data removes everything the app stored. Uninstalling the app also removes it. Analytics data held by Google is covered by Google's privacy policy: https://policies.google.com/privacy.</p>
 <h2>Changes</h2><p>If this policy changes, the new version will be posted on this page with a new date.</p>
 <h2>Contact</h2><p>Questions: <a href="mailto:{e(email)}">{e(email)}</a></p>
 </body></html>

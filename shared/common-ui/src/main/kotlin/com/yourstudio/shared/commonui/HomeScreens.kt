@@ -27,9 +27,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import com.yourstudio.shared.ads.AdContainer
-import com.yourstudio.shared.ads.AdsManager
-import com.yourstudio.shared.ads.NativeAdCard
 import com.yourstudio.shared.core.AppInfo
 import com.yourstudio.shared.core.tool.ToolDefinition
 import com.yourstudio.shared.designsystem.component.EmptyState
@@ -44,7 +41,7 @@ import com.yourstudio.shared.designsystem.theme.Portfolio
 private val GridMinWidth = 320.dp
 
 @Composable
-internal fun HomeScreen(app: AppInfo, ads: AdsManager, onOpenTool: (String) -> Unit, vm: HomeViewModel = hiltViewModel()) {
+internal fun HomeScreen(app: AppInfo, onOpenTool: (String) -> Unit, vm: HomeViewModel = hiltViewModel()) {
     val state by vm.state.collectAsStateWithLifecycle()
     val searching = state.query.isNotBlank() || state.category != null
     LazyVerticalGrid(
@@ -83,7 +80,6 @@ internal fun HomeScreen(app: AppInfo, ads: AdsManager, onOpenTool: (String) -> U
                 full("featured-title") { SectionTitle("Featured") }
                 full("featured") { ToolRow(state.featured, app, onOpenTool) }
             }
-            full("native-ad") { NativeAdCard(ads) }
             full("all-title") { SectionTitle("All tools") }
         }
         if (searching && state.results.isEmpty()) {
@@ -92,7 +88,6 @@ internal fun HomeScreen(app: AppInfo, ads: AdsManager, onOpenTool: (String) -> U
         items(state.results, key = { it.id }) { tool ->
             ToolCard(tool, app.brandColor, tool.id in state.favoriteIds, onOpen = { onOpenTool(tool.id) }, onToggleFavorite = { vm.toggleFavorite(tool.id, tool.id !in state.favoriteIds) })
         }
-        full("banner") { AdContainer(ads, Modifier.padding(top = 8.dp)) }
     }
 }
 

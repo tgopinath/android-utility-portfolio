@@ -2,8 +2,6 @@
 
 | Service | Used by | Status | Needs from you |
 |---|---|---|---|
-| Google AdMob | all apps | Integrated, test IDs | AdMob account, app IDs + unit IDs per app |
-| Google UMP (consent) | all apps | Integrated | Configure GDPR/US-state messages in AdMob → Privacy & messaging |
 | Firebase Analytics + Crashlytics | all apps | Integrated, inactive | Firebase project, one `google-services.json` per app |
 | Exchange rates | Currency Converter | Integrated: Frankfurter (ECB), verified live 2026-11-26 | Nothing (keyless). Swap provider via `ExchangeRateProvider` |
 | Internet speed test | Phone Toolkit | Integrated: Cloudflare speed-test endpoints (`speed.cloudflare.com/__down`, `/__up`), verified reachable 2026-11-27 | Confirm Cloudflare's terms suit a commercial app, or pick another provider (`SpeedTestProvider`) |

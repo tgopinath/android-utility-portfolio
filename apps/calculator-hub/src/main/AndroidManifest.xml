@@ -2,7 +2,12 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:tools="http://schemas.android.com/tools">
 
-    <!-- Ads only. Calculator Hub has no reminders, so the notification parts of the shared module are removed. -->
+    <!-- No ads: strip the advertising-ID permissions Firebase Analytics would otherwise merge in. -->
+    <uses-permission android:name="com.google.android.gms.permission.AD_ID" tools:node="remove" />
+    <uses-permission android:name="android.permission.ACCESS_ADSERVICES_AD_ID" tools:node="remove" />
+    <uses-permission android:name="android.permission.ACCESS_ADSERVICES_ATTRIBUTION" tools:node="remove" />
+
+    <!-- Exchange rates. Calculator Hub has no reminders, so the notification parts of the shared module are removed. -->
     <uses-permission android:name="android.permission.INTERNET" />
     <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
     <uses-permission android:name="android.permission.POST_NOTIFICATIONS" tools:node="remove" />
@@ -19,7 +24,8 @@
         android:localeConfig="@xml/locales_config"
         android:theme="@style/Theme.App.Starting">
 
-        <meta-data android:name="com.google.android.gms.ads.APPLICATION_ID" android:value="${admobAppId}" />
+        <!-- Firebase Analytics must not collect the advertising ID. -->
+        <meta-data android:name="google_analytics_adid_collection_enabled" android:value="false" />
 
         <receiver android:name="com.yourstudio.shared.notifications.TimeChangeReceiver" tools:node="remove" />
 

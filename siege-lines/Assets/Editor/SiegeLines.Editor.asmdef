@@ -1,0 +1,10 @@
+{
+    "name": "SiegeLines.Editor",
+    "rootNamespace": "SiegeLines.EditorTools",
+    "references": ["SiegeLines"],
+    "includePlatforms": ["Editor"],
+    "excludePlatforms": [],
+    "allowUnsafeCode": false,
+    "autoReferenced": false,
+    "noEngineReferences": false
+}

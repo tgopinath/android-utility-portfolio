@@ -12,7 +12,6 @@ import com.yourstudio.phonetoolkit.speed.CloudflareSpeedTest
 import com.yourstudio.phonetoolkit.speed.SpeedTestProvider
 import com.yourstudio.phonetoolkit.tools.PhoneToolkitContent
 import com.yourstudio.phonetoolkit.tools.PhoneToolkitTools
-import com.yourstudio.shared.ads.AdsConfig
 import com.yourstudio.shared.commonui.AppDataEraser
 import com.yourstudio.shared.commonui.ToolContentProvider
 import com.yourstudio.shared.core.AppInfo
@@ -57,12 +56,6 @@ object AppModule {
     @Singleton
     fun database(@ApplicationContext context: Context): PhoneDatabase =
         Room.databaseBuilder(context, PhoneDatabase::class.java, PhoneDatabase.NAME).build()
-
-    @Provides
-    @Singleton
-    fun adsConfig(): AdsConfig =
-        if (BuildConfig.USE_TEST_ADS) AdsConfig.Test
-        else AdsConfig.fromBuildConfig(BuildConfig.ADMOB_BANNER_ID, BuildConfig.ADMOB_INTERSTITIAL_ID, BuildConfig.ADMOB_REWARDED_ID, BuildConfig.ADMOB_NATIVE_ID)
 }
 
 @Module

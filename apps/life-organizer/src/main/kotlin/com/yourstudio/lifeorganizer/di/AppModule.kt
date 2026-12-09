@@ -10,7 +10,6 @@ import com.yourstudio.lifeorganizer.data.LifeDatabase
 import com.yourstudio.lifeorganizer.data.LifeEraser
 import com.yourstudio.lifeorganizer.tools.LifeOrganizerContent
 import com.yourstudio.lifeorganizer.tools.LifeOrganizerTools
-import com.yourstudio.shared.ads.AdsConfig
 import com.yourstudio.shared.commonui.AppDataEraser
 import com.yourstudio.shared.commonui.ToolContentProvider
 import com.yourstudio.shared.core.AppInfo
@@ -54,12 +53,6 @@ object AppModule {
     @Singleton
     fun database(@ApplicationContext context: Context): LifeDatabase =
         Room.databaseBuilder(context, LifeDatabase::class.java, LifeDatabase.NAME).build()
-
-    @Provides
-    @Singleton
-    fun adsConfig(): AdsConfig =
-        if (BuildConfig.USE_TEST_ADS) AdsConfig.Test
-        else AdsConfig.fromBuildConfig(BuildConfig.ADMOB_BANNER_ID, BuildConfig.ADMOB_INTERSTITIAL_ID, BuildConfig.ADMOB_REWARDED_ID, BuildConfig.ADMOB_NATIVE_ID)
 }
 
 @Module

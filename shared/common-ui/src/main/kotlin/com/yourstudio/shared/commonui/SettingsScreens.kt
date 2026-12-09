@@ -4,7 +4,6 @@ import android.content.ActivityNotFoundException
 import android.content.Context
 import android.content.Intent
 import android.net.Uri
-import androidx.activity.compose.LocalActivity
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
@@ -39,7 +38,6 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import com.yourstudio.shared.ads.AdsManager
 import com.yourstudio.shared.core.AppInfo
 import com.yourstudio.shared.designsystem.component.ConfirmationDialog
 import com.yourstudio.shared.designsystem.component.InfoBanner
@@ -50,15 +48,12 @@ import com.yourstudio.shared.designsystem.component.SectionTitle
 import com.yourstudio.shared.designsystem.component.ThemeSelector
 import com.yourstudio.shared.designsystem.theme.Portfolio
 import com.yourstudio.shared.notifications.rememberNotificationPermission
-import java.text.DateFormat
-import java.util.Date
 
 /** The SettingsScreen component from the spec: theme, notifications, privacy, about, contact, rate, share, premium. */
 @Composable
-fun SettingsScreen(app: AppInfo, ads: AdsManager, onOpenPremium: () -> Unit, onOpenPrivacy: () -> Unit, vm: SettingsViewModel = hiltViewModel()) {
+fun SettingsScreen(app: AppInfo, onOpenPremium: () -> Unit, onOpenPrivacy: () -> Unit, vm: SettingsViewModel = hiltViewModel()) {
     val prefs by vm.prefs.collectAsStateWithLifecycle()
     val context = LocalContext.current
-    val activity = LocalActivity.current
     var confirmDelete by remember { mutableStateOf(false) }
     var deleted by remember { mutableStateOf(false) }
     val notificationPermission = rememberNotificationPermission(
@@ -77,13 +72,10 @@ fun SettingsScreen(app: AppInfo, ads: AdsManager, onOpenPremium: () -> Unit, onO
             ToggleRow(Icons.Outlined.Analytics, "Share anonymous usage", "Which tools are opened and crash reports. Never what you type.", prefs.analyticsEnabled, vm::setAnalytics)
         }
         Group("Premium") {
-            ListRow("Premium", subtitle = if (prefs.adsDisabled()) "Ads are off" else "Remove ads", leading = { Icon(Icons.Outlined.WorkspacePremium, null) }, onClick = onOpenPremium)
+            ListRow("Premium", subtitle = if (prefs.premiumPurchased) "Active" else null, leading = { Icon(Icons.Outlined.WorkspacePremium, null) }, onClick = onOpenPremium)
         }
         Group("Privacy") {
             ListRow("Privacy policy", leading = { Icon(Icons.Outlined.Policy, null) }, onClick = onOpenPrivacy)
-            if (ads.isPrivacyOptionsRequired && activity != null) {
-                ListRow("Ad privacy choices", subtitle = "Change your ad consent", leading = { Icon(Icons.Outlined.Policy, null) }, onClick = { ads.showPrivacyOptions(activity) })
-            }
             ListRow("Delete all my data", subtitle = if (deleted) "Deleted" else "History, favourites, saved records and settings", leading = { Icon(Icons.Outlined.DeleteForever, null, tint = Portfolio.colors.errorText) }, onClick = { confirmDelete = true })
         }
         Group("About") {
@@ -112,38 +104,15 @@ fun SettingsScreen(app: AppInfo, ads: AdsManager, onOpenPremium: () -> Unit, onO
 }
 
 @Composable
-internal fun PremiumScreen(ads: AdsManager, vm: SettingsViewModel = hiltViewModel()) {
+internal fun PremiumScreen(vm: SettingsViewModel = hiltViewModel()) {
     val prefs by vm.prefs.collectAsStateWithLifecycle()
-    val rewardedReady by ads.rewardedReady.collectAsStateWithLifecycle()
-    val adsAllowed by ads.adsAllowed.collectAsStateWithLifecycle()
-    val activity = LocalActivity.current
-    var message by remember { mutableStateOf<String?>(null) }
     Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(16.dp), verticalArrangement = Arrangement.spacedBy(14.dp)) {
         PortfolioCard {
             Text("What Premium includes", style = MaterialTheme.typography.titleMedium)
-            Text("• No ads anywhere in the app\n• Every tool stays free — Premium never locks a basic feature", style = MaterialTheme.typography.bodyMedium, color = Portfolio.colors.textSecondary)
+            Text("• Every tool stays free — Premium never locks a basic feature", style = MaterialTheme.typography.bodyMedium, color = Portfolio.colors.textSecondary)
         }
-        when {
-            prefs.premiumPurchased -> InfoBanner("Premium is active. Thank you!")
-            prefs.adFreeUntil > System.currentTimeMillis() -> InfoBanner(
-                "Ads are off until " + DateFormat.getDateTimeInstance(DateFormat.MEDIUM, DateFormat.SHORT).format(Date(prefs.adFreeUntil)) + ".",
-            )
-            else -> {
-                PortfolioCard {
-                    Text("Go ad-free for ${ads.rewardedAdFreeHours} hours", style = MaterialTheme.typography.titleMedium)
-                    Text("Watch one short video ad by choice and we'll switch off all other ads for ${ads.rewardedAdFreeHours} hours.", style = MaterialTheme.typography.bodyMedium, color = Portfolio.colors.textSecondary)
-                    androidx.compose.foundation.layout.Spacer(Modifier.padding(top = 8.dp))
-                    PrimaryButton(
-                        text = if (rewardedReady) "Watch ad" else "Loading ad…",
-                        enabled = rewardedReady && activity != null,
-                        onClick = { activity?.let { a -> ads.showRewarded(a) { ok -> message = if (ok) "Done — ads are off for ${ads.rewardedAdFreeHours} hours." else "The ad didn't finish, so nothing changed." } } },
-                    )
-                    if (!adsAllowed) InfoBanner("Ads aren't available right now.")
-                }
-                InfoBanner("A one-time Premium purchase will be offered through Google Play once it's set up for this app.")
-            }
-        }
-        message?.let { InfoBanner(it) }
+        if (prefs.premiumPurchased) InfoBanner("Premium is active. Thank you!")
+        else InfoBanner("A one-time Premium purchase will be offered through Google Play once it's set up for this app.")
     }
 }
 
@@ -152,7 +121,7 @@ internal fun PrivacyScreen(app: AppInfo) {
     val context = LocalContext.current
     Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
         PrivacySection("What stays on your phone", "Everything you type, save or scan in ${app.appName} is stored only on this device. There is no account and nothing is uploaded by the app.")
-        PrivacySection("Advertising", "Free versions show ads from Google AdMob. Google may use your device's advertising ID to show ads; where the law requires it, you're asked for consent first and can change it in Settings → Ad privacy choices.")
+        PrivacySection("No advertising", "${app.appName} shows no ads and contains no advertising SDK. It does not use your device's advertising ID.")
         PrivacySection("Anonymous usage and crash reports", "If enabled in Settings, Firebase Analytics and Crashlytics receive which tools are opened and crash details — never your inputs or files. You can turn this off at any time.")
         PrivacySection("Permissions", "Each permission (notifications, camera, microphone, location, files, usage access) is asked for only when you use the feature that needs it, with an explanation first.")
         PrivacySection("Deleting your data", "Settings → Delete all my data removes everything the app stored. Uninstalling the app also removes it.")

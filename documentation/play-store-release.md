@@ -27,10 +27,10 @@ For a local test build without them, add `-Pportfolio.allowIncompleteRelease=tru
 
 ## Per app before upload
 
-1. AdMob IDs and `google-services.json` (package prefix is `com.gopinath`; privacy URL and email come from the store values above).
+1. `google-services.json` (package prefix is `com.gopinath`; privacy URL and email come from the store values above).
 2. `versionCode` / `versionName` in the app's `build.gradle.kts`.
 3. `./gradlew :apps:<app>:bundleRelease`
-4. Store listing, screenshots, feature graphic, data safety, content rating (expected: Everyone), target audience 13+ (not designed for children), ads declaration: Yes.
+4. Store listing, screenshots, feature graphic, data safety, content rating (expected: Everyone), target audience 13+ (not designed for children), ads declaration: No (the apps contain no ads).
 
 Store listing copy per app is written when the app is finished.
 
