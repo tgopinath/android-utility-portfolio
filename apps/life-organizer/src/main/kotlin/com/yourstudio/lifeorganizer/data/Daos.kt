@@ -17,6 +17,8 @@ interface NoteDao {
     @Query("SELECT * FROM notes WHERE id = :id") suspend fun get(id: Long): NoteEntity?
     @Query("SELECT DISTINCT category FROM notes WHERE category != '' ORDER BY category COLLATE NOCASE") fun categories(): Flow<List<String>>
     @Insert suspend fun insert(n: NoteEntity): Long
+    @Query("SELECT * FROM notes") suspend fun allNotes(): List<NoteEntity>
+    @Insert suspend fun insertAll(n: List<NoteEntity>)
     @Update suspend fun update(n: NoteEntity)
     @Query("DELETE FROM notes WHERE id = :id") suspend fun delete(id: Long)
     @Query("DELETE FROM notes") suspend fun clear()

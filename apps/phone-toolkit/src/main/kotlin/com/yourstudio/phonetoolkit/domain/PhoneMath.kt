@@ -378,3 +378,41 @@ object VibrationPatterns {
         (p.amplitudes ?: IntArray(p.timings.size) { if (it % 2 == 1) 255 else 0 })
             .map { (it * intensity.coerceIn(0f, 1f)).roundToLong().toInt().coerceIn(0, 255) }.toIntArray()
 }
+
+// ---------------------------------------------------------------- metal detector
+
+/**
+ * The metal detector reads the magnetometer. Ferrous metal (iron, steel, nickel) and magnets bend
+ * the Earth's field near the phone; gold, silver, aluminium and copper barely change it.
+ */
+object MetalMath {
+    fun magnitude(x: Float, y: Float, z: Float): Double = kotlin.math.sqrt((x * x + y * y + z * z).toDouble())
+
+    /** Change from the reference taken when the user tapped "Set to zero" (or the first reading). */
+    fun delta(current: Double, baseline: Double): Double = kotlin.math.abs(current - baseline)
+
+    /** 0..1 for the meter: [threshold] sits at the middle, 3 × threshold fills it. */
+    fun meter(delta: Double, threshold: Double): Float = (delta / (threshold * 3)).coerceIn(0.0, 1.0).toFloat()
+
+    fun detected(delta: Double, threshold: Double) = delta >= threshold
+
+    /** Beeps faster the stronger the change: 900 ms at the threshold down to 120 ms. */
+    fun beepIntervalMs(delta: Double, threshold: Double): Long {
+        if (delta < threshold) return Long.MAX_VALUE
+        val k = ((delta - threshold) / (threshold * 4)).coerceIn(0.0, 1.0)
+        return (900 - k * 780).toLong()
+    }
+}
+
+// ---------------------------------------------------------------- protractor
+
+object ProtractorMath {
+    /** Angle in degrees (0..180, counter-clockwise from the right-hand baseline) of point (x, y) around centre (cx, cy), screen y down. */
+    fun angleOf(cx: Float, cy: Float, x: Float, y: Float): Double {
+        val a = Math.toDegrees(kotlin.math.atan2((cy - y).toDouble(), (x - cx).toDouble()))
+        return when { a < 0 && a < -90 -> 180.0; a < 0 -> 0.0; else -> a }
+    }
+
+    /** The angle between two arms, always 0..180. */
+    fun between(a: Double, b: Double): Double = kotlin.math.abs(a - b).let { if (it > 180) 360 - it else it }
+}

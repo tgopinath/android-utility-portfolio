@@ -199,6 +199,7 @@ private fun WaterSettingsSheet(s: WaterSettings, use24: Boolean, onSave: (WaterS
     BottomSheet(onDismiss, "Goal & reminders") {
         NumberInput(target, { target = it }, "Daily target", suffix = "ml", allowDecimal = false,
             error = if (t != null && t !in 250..10_000) "Between 250 and 10,000 ml" else null)
+        GoalFromWeight { target = it.toString() }
         Text("Quick-add sizes", style = MaterialTheme.typography.labelLarge)
         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             cups.forEachIndexed { i, c -> NumberInput(c, { v -> cups = cups.toMutableList().also { it[i] = v } }, "Cup ${i + 1}", Modifier.weight(1f), suffix = "ml", allowDecimal = false) }
@@ -217,6 +218,26 @@ private fun WaterSettingsSheet(s: WaterSettings, use24: Boolean, onSave: (WaterS
         PrimaryButton("Save", {
             onSave(WaterSettings(t!!, cupValues, remind, from, to, every, quiet))
         }, enabled = t != null && t in 250..10_000 && cupValues.size == cups.size && (!remind || slots.isNotEmpty()))
+    }
+}
+
+/** Works out a target from body weight, exercise and weather, then fills the target field. */
+@Composable
+private fun GoalFromWeight(onUse: (Int) -> Unit) {
+    var open by rememberSaveable { mutableStateOf(false) }
+    var weight by rememberSaveable { mutableStateOf("") }
+    var exercise by rememberSaveable { mutableStateOf(0) }
+    var hot by rememberSaveable { mutableStateOf(false) }
+    if (!open) { TertiaryButton("Work out my target from my weight", { open = true }); return }
+    val w = weight.toDoubleOrNull()
+    val suggested = w?.takeIf { it in 20.0..300.0 }?.let { WaterMath.suggestedGoal(it, exercise, hot) }
+    NumberInput(weight, { weight = it }, "Your weight", suffix = "kg", error = if (w != null && suggested == null) "Between 20 and 300 kg" else null)
+    Text("Exercise on a typical day", style = MaterialTheme.typography.labelLarge)
+    ChipPicker(listOf(0, 30, 60, 90), exercise, { if (it == 0) "None" else "$it min" }, { exercise = it })
+    SwitchRow("Hot weather or lots of sweating", hot, { hot = it })
+    if (suggested != null) {
+        InfoBanner("Suggested: ${WaterMath.formatMl(suggested)} a day. Based on 35 ml per kg, plus extra for exercise and heat. Not medical advice; if you have a heart or kidney condition, ask your doctor.", tone = BannerTone.Info)
+        PrimaryButton("Use ${WaterMath.formatMl(suggested)}", { onUse(suggested); open = false })
     }
 }
 

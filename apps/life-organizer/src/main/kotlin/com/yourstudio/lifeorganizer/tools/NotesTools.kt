@@ -101,7 +101,42 @@ import javax.inject.Inject
 // ================================================================ Quick Notes
 
 @HiltViewModel
-class NotesViewModel @Inject constructor(private val db: LifeDatabase) : ViewModel() {
+class NotesViewModel @Inject constructor(private val db: LifeDatabase, @dagger.hilt.android.qualifiers.ApplicationContext private val appContext: Context) : ViewModel() {
+    /** Result of the last backup or restore, shown once as a message. */
+    val backupMessage = MutableStateFlow<String?>(null)
+    val backupBusy = MutableStateFlow(false)
+
+    /** Writes every note (archived ones too) to [uri], encrypted with [password]. */
+    fun exportBackup(uri: android.net.Uri, password: CharArray) = viewModelScope.launch {
+        backupBusy.value = true
+        backupMessage.value = runCatching {
+            kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) {
+                val notes = db.notes().allNotes()
+                val bytes = com.yourstudio.lifeorganizer.domain.NotesBackup.encrypt(com.yourstudio.lifeorganizer.domain.NotesBackup.toJson(notes), password)
+                appContext.contentResolver.openOutputStream(uri, "w")!!.use { it.write(bytes) }
+                notes.size
+            }
+        }.fold({ "Backed up $it note${if (it == 1) "" else "s"}. Keep the password safe: without it the backup can't be opened." }, { it.message ?: "Couldn't save the backup" })
+        password.fill(' ')
+        backupBusy.value = false
+    }
+
+    /** Adds notes from a backup; notes already here are skipped. */
+    fun importBackup(uri: android.net.Uri, password: CharArray) = viewModelScope.launch {
+        backupBusy.value = true
+        backupMessage.value = runCatching {
+            kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) {
+                val bytes = appContext.contentResolver.openInputStream(uri)!!.use { it.readBytes() }
+                val incoming = com.yourstudio.lifeorganizer.domain.NotesBackup.fromJson(com.yourstudio.lifeorganizer.domain.NotesBackup.decrypt(bytes, password))
+                val fresh = com.yourstudio.lifeorganizer.domain.NotesBackup.newOnly(db.notes().allNotes(), incoming)
+                db.notes().insertAll(fresh)
+                fresh.size to incoming.size
+            }
+        }.fold({ (added, total) -> if (added == 0) "All $total notes in this backup are already here." else "Restored $added note${if (added == 1) "" else "s"}." }, { it.message ?: "Couldn't read the backup" })
+        password.fill(' ')
+        backupBusy.value = false
+    }
+
     val archived = MutableStateFlow(false)
     val query = MutableStateFlow("")
     val category = MutableStateFlow<String?>(null)
@@ -167,6 +202,7 @@ internal fun NotesScreen(host: ToolHost, vm: NotesViewModel = hiltViewModel()) {
                     if (archived) "Archived notes are kept here, out of the way." else "Tap “New note” to write something down. Notes save as you type.",
                 )
             }
+            if (!archived) item(key = "backup-card") { NotesBackupCard(vm) }
             items(list.orEmpty(), key = { it.id }) { n ->
                 Surface(onClick = { editing = n.id }, shape = MaterialTheme.shapes.large, color = Portfolio.colors.surface,
                     border = androidx.compose.foundation.BorderStroke(1.dp, Portfolio.colors.border), modifier = Modifier.fillMaxWidth()) {
@@ -328,4 +364,67 @@ internal fun StickyNotesScreen(host: ToolHost, vm: StickyViewModel = hiltViewMod
     }
     confirmDelete?.let { id -> ConfirmationDialog("Delete sticky note?", "This permanently deletes it.", "Delete", { vm.delete(id) }, { confirmDelete = null }, destructive = true) }
     @Suppress("UNUSED_EXPRESSION") host
+}
+
+// ---------------------------------------------------------------- encrypted backup
+
+@Composable
+private fun NotesBackupCard(vm: NotesViewModel) {
+    val message by vm.backupMessage.collectAsStateWithLifecycle()
+    val busy by vm.backupBusy.collectAsStateWithLifecycle()
+    var asking by rememberSaveable { mutableStateOf<String?>(null) } // "export" | "import"
+    var password by remember { mutableStateOf("") }
+    var confirm by remember { mutableStateOf("") }
+    var pending by remember { mutableStateOf<CharArray?>(null) }
+    val create = androidx.activity.compose.rememberLauncherForActivityResult(androidx.activity.result.contract.ActivityResultContracts.CreateDocument("application/octet-stream")) { uri ->
+        val pw = pending; pending = null
+        if (uri != null && pw != null) vm.exportBackup(uri, pw)
+    }
+    val open = androidx.activity.compose.rememberLauncherForActivityResult(androidx.activity.result.contract.ActivityResultContracts.OpenDocument()) { uri ->
+        val pw = pending; pending = null
+        if (uri != null && pw != null) vm.importBackup(uri, pw)
+    }
+    var expanded by rememberSaveable { mutableStateOf(false) }
+    Surface(shape = MaterialTheme.shapes.large, color = Portfolio.colors.surfaceMuted, modifier = Modifier.fillMaxWidth()) {
+        Column(Modifier.padding(14.dp)) {
+            Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.fillMaxWidth().clickable { expanded = !expanded }) {
+                Text("Back up notes", style = MaterialTheme.typography.titleSmall, modifier = Modifier.weight(1f))
+                Text(if (expanded) "Hide" else "Show", style = MaterialTheme.typography.labelLarge, color = Portfolio.colors.primary)
+            }
+            if (expanded) {
+                Text("Notes are kept on this phone only. Save a password-protected backup file, for example to Drive, and restore it on any phone.",
+                    style = MaterialTheme.typography.bodySmall, color = Portfolio.colors.textSecondary, modifier = Modifier.padding(vertical = 6.dp))
+                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    com.yourstudio.shared.designsystem.component.SecondaryButton("Save backup", { password = ""; confirm = ""; asking = "export" }, enabled = !busy)
+                    com.yourstudio.shared.designsystem.component.SecondaryButton("Restore", { password = ""; asking = "import" }, enabled = !busy)
+                }
+            }
+            message?.let { m ->
+                Text(m, style = MaterialTheme.typography.bodySmall, modifier = Modifier.padding(top = 6.dp).clickable { vm.backupMessage.value = null })
+            }
+        }
+    }
+    val mode = asking ?: return
+    val export = mode == "export"
+    val short = password.length < com.yourstudio.lifeorganizer.domain.NotesBackup.MIN_PASSWORD
+    val mismatch = export && confirm != password
+    androidx.compose.material3.AlertDialog(
+        onDismissRequest = { asking = null },
+        title = { Text(if (export) "Protect the backup" else "Backup password") },
+        text = {
+            Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                com.yourstudio.shared.designsystem.component.InputField(password, { password = it }, "Password", keyboardType = androidx.compose.ui.text.input.KeyboardType.Password,
+                    supporting = if (export) "At least ${com.yourstudio.lifeorganizer.domain.NotesBackup.MIN_PASSWORD} characters. It can't be recovered if you forget it." else null)
+                if (export) com.yourstudio.shared.designsystem.component.InputField(confirm, { confirm = it }, "Type it again", keyboardType = androidx.compose.ui.text.input.KeyboardType.Password,
+                    error = if (confirm.isNotEmpty() && mismatch) "Passwords don't match" else null)
+            }
+        },
+        confirmButton = {
+            androidx.compose.material3.TextButton(onClick = {
+                pending = password.toCharArray(); asking = null; password = ""; confirm = ""
+                if (export) create.launch("notes-backup-${java.time.LocalDate.now()}.lonotes") else open.launch(arrayOf("*/*"))
+            }, enabled = !short && !mismatch) { Text(if (export) "Choose where to save" else "Choose the file") }
+        },
+        dismissButton = { androidx.compose.material3.TextButton(onClick = { asking = null }) { Text("Cancel") } },
+    )
 }

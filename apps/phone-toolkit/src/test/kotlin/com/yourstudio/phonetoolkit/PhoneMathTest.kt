@@ -191,3 +191,29 @@ class RulerAndVibrationTest {
         assertTrue(VibrationPatterns.all.all { it.timings.isNotEmpty() && it.totalMs > 0 })
     }
 }
+
+class MeasureMathTest {
+    @Test fun metalDetector() {
+        val m = com.yourstudio.phonetoolkit.domain.MetalMath
+        assertEquals(50.0, m.magnitude(30f, 40f, 0f), 1e-9)
+        assertEquals(25.0, m.delta(75.0, 50.0), 1e-9)
+        assertFalse(m.detected(9.9, 10.0))
+        assertTrue(m.detected(10.0, 10.0))
+        assertEquals(0.5f, m.meter(15.0, 10.0), 1e-6f)
+        assertEquals(1f, m.meter(500.0, 10.0), 0f)
+        assertEquals(Long.MAX_VALUE, m.beepIntervalMs(5.0, 10.0))
+        assertEquals(900L, m.beepIntervalMs(10.0, 10.0))
+        assertEquals(120L, m.beepIntervalMs(100.0, 10.0))
+    }
+
+    @Test fun protractor() {
+        val p = com.yourstudio.phonetoolkit.domain.ProtractorMath
+        assertEquals(0.0, p.angleOf(100f, 100f, 200f, 100f), 1e-9)
+        assertEquals(90.0, p.angleOf(100f, 100f, 100f, 0f), 1e-9)
+        assertEquals(45.0, p.angleOf(100f, 100f, 150f, 50f), 1e-9)
+        assertEquals(180.0, p.angleOf(100f, 100f, 0f, 100f), 1e-9)
+        assertEquals(0.0, p.angleOf(100f, 100f, 150f, 120f), 1e-9)   // below the baseline snaps to the nearest end
+        assertEquals(180.0, p.angleOf(100f, 100f, 50f, 120f), 1e-9)
+        assertEquals(60.0, p.between(30.0, 90.0), 1e-9)
+    }
+}

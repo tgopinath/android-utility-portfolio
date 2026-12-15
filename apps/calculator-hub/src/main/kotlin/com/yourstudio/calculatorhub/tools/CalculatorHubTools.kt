@@ -16,6 +16,24 @@ import androidx.compose.material.icons.outlined.MonitorWeight
 import androidx.compose.material.icons.outlined.Payments
 import androidx.compose.material.icons.outlined.Schedule
 import androidx.compose.material.icons.outlined.Straighten
+import androidx.compose.material.icons.outlined.Functions
+import androidx.compose.material.icons.outlined.ShowChart
+import androidx.compose.material.icons.outlined.Savings
+import androidx.compose.material.icons.outlined.TrendingUp
+import androidx.compose.material.icons.outlined.AccountBalanceWallet
+import androidx.compose.material.icons.outlined.EventRepeat
+import androidx.compose.material.icons.outlined.Insights
+import androidx.compose.material.icons.outlined.PriceChange
+import androidx.compose.material.icons.outlined.WorkHistory
+import androidx.compose.material.icons.outlined.Storefront
+import androidx.compose.material.icons.outlined.LocalFireDepartment
+import androidx.compose.material.icons.outlined.Numbers
+import androidx.compose.material.icons.outlined.TextFormat
+import androidx.compose.material.icons.outlined.BarChart
+import androidx.compose.material.icons.outlined.Tag
+import androidx.compose.material.icons.outlined.Superscript
+import androidx.compose.material.icons.outlined.Speed
+import androidx.compose.material.icons.outlined.School
 import androidx.compose.runtime.Composable
 import com.yourstudio.shared.commonui.ToolContentProvider
 import com.yourstudio.shared.commonui.ToolHost
@@ -23,7 +41,7 @@ import com.yourstudio.shared.core.tool.ToolCategory
 import com.yourstudio.shared.core.tool.ToolDefinition
 
 /**
- * Calculator Hub catalogue: all 15 tools from the spec.
+ * Calculator Hub catalogue: the 15 tools from the spec plus 19 added later (34 in all).
  */
 object CalculatorHubTools {
     val LOGO = Icons.Outlined.Calculate
@@ -33,7 +51,9 @@ object CalculatorHubTools {
     val Converters = ToolCategory("convert", "Converters")
     val DateTime = ToolCategory("datetime", "Date & time")
     val Health = ToolCategory("health", "Health")
-    val categories = listOf(Everyday, Money, Converters, DateTime, Health)
+    val Maths = ToolCategory("maths", "Maths & science")
+    val Invest = ToolCategory("invest", "Savings & investing")
+    val categories = listOf(Everyday, Maths, Money, Invest, Converters, DateTime, Health)
 
     val all = listOf(
         ToolDefinition("basic", "Basic Calculator", "Add, subtract, multiply, divide and percentages, with history", Everyday, Icons.Outlined.Calculate,
@@ -56,7 +76,7 @@ object CalculatorHubTools {
             keywords = listOf("hours", "minutes", "seconds", "duration", "elapsed", "clock", "24 hour", "12 hour")),
         ToolDefinition("units", "Unit Converter", "Length, weight, temperature, area, volume, speed and more", Converters, Icons.Outlined.Straighten,
             keywords = listOf("convert", "length", "weight", "temperature", "celsius", "fahrenheit", "area", "volume", "speed", "pressure", "energy", "power", "data", "kg", "pound", "km", "mile", "feet", "acre", "gb", "mb")),
-        ToolDefinition("currency", "Currency Converter", "Convert between rupees and 30 major currencies", Converters, Icons.Outlined.CurrencyExchange,
+        ToolDefinition("currency", "Currency Converter", "Convert between 160+ world currencies", Converters, Icons.Outlined.CurrencyExchange,
             keywords = listOf("exchange rate", "forex", "dollar", "usd", "euro", "pound", "inr", "rupee", "money"), featured = true),
         ToolDefinition("fuel", "Fuel Cost Calculator", "Fuel needed and cost for a trip", Everyday, Icons.Outlined.LocalGasStation,
             keywords = listOf("petrol", "diesel", "mileage", "trip", "travel", "journey", "car", "bike", "cng")),
@@ -66,6 +86,44 @@ object CalculatorHubTools {
             keywords = listOf("weight", "height", "body mass", "obesity", "fitness", "health")),
         ToolDefinition("salary", "Salary Calculator", "Estimated take-home pay after PF, tax and deductions", Money, Icons.Outlined.Payments,
             keywords = listOf("ctc", "in hand", "take home", "net pay", "pf", "income tax", "hra", "payslip")),
+        ToolDefinition("scientific", "Scientific Calculator", "Trig, logs, powers, roots, factorials and memory, in degrees or radians", Maths, Icons.Outlined.Functions,
+            keywords = listOf("sin", "cos", "tan", "log", "ln", "power", "root", "square root", "factorial", "trigonometry", "radian", "degree", "exponent", "scientific"), featured = true),
+        ToolDefinition("graph", "Graph Plotter", "Draw y = f(x), zoom, pan and read values", Maths, Icons.Outlined.ShowChart,
+            keywords = listOf("graph", "plot", "function", "curve", "parabola", "equation", "chart", "y=")),
+        ToolDefinition("quadratic", "Quadratic Solver", "Roots of ax² + bx + c = 0, including complex roots", Maths, Icons.Outlined.Superscript,
+            keywords = listOf("quadratic", "equation", "roots", "discriminant", "solve", "algebra")),
+        ToolDefinition("stats", "Average & Statistics", "Mean, median, mode, range and standard deviation", Maths, Icons.Outlined.BarChart,
+            keywords = listOf("average", "mean", "median", "mode", "standard deviation", "variance", "statistics")),
+        ToolDefinition("gcdlcm", "HCF & LCM", "Highest common factor and lowest common multiple", Maths, Icons.Outlined.Tag,
+            keywords = listOf("hcf", "gcd", "lcm", "factor", "multiple", "divisor")),
+        ToolDefinition("numbase", "Number Base Converter", "Binary, octal, decimal and hex", Converters, Icons.Outlined.Numbers,
+            keywords = listOf("binary", "hex", "hexadecimal", "octal", "decimal", "base", "programmer")),
+        ToolDefinition("roman", "Roman Numerals", "Numbers to Roman numerals and back", Converters, Icons.Outlined.TextFormat,
+            keywords = listOf("roman", "numeral", "mcm", "xiv", "convert")),
+        ToolDefinition("sip", "SIP Calculator", "What a monthly SIP could grow to", Invest, Icons.Outlined.TrendingUp,
+            keywords = listOf("sip", "mutual fund", "systematic investment", "monthly investment", "returns", "wealth"), featured = true),
+        ToolDefinition("lumpsum", "Lump Sum Calculator", "Growth of a one-off investment", Invest, Icons.Outlined.Insights,
+            keywords = listOf("lumpsum", "one time", "one-off", "investment", "returns", "compound")),
+        ToolDefinition("fd", "FD Calculator", "Fixed deposit maturity and interest", Invest, Icons.Outlined.Savings,
+            keywords = listOf("fd", "fixed deposit", "bank", "maturity", "interest", "term deposit")),
+        ToolDefinition("rd", "RD Calculator", "Recurring deposit maturity and interest", Invest, Icons.Outlined.EventRepeat,
+            keywords = listOf("rd", "recurring deposit", "post office", "monthly deposit", "maturity")),
+        ToolDefinition("interest", "Simple & Compound Interest", "Interest on a sum over time, simple or compound", Invest, Icons.Outlined.AccountBalanceWallet,
+            keywords = listOf("simple interest", "compound interest", "si", "ci", "principal", "rate")),
+        ToolDefinition("cagr", "CAGR Calculator", "Average yearly growth between two values", Invest, Icons.Outlined.TrendingUp,
+            keywords = listOf("cagr", "growth rate", "annual return", "compound annual")),
+        ToolDefinition("inflation", "Inflation Calculator", "Future cost and what your money will be worth", Invest, Icons.Outlined.PriceChange,
+            keywords = listOf("inflation", "future value", "purchasing power", "price rise", "cost of living")),
+        ToolDefinition("gratuity", "Gratuity Calculator", "Gratuity on leaving a job, under the Gratuity Act", Money, Icons.Outlined.WorkHistory,
+            keywords = listOf("gratuity", "resignation", "retirement", "service", "basic", "da")),
+        ToolDefinition("profit", "Profit & Margin", "Profit, margin and markup, or the price for a target margin", Money, Icons.Outlined.Storefront,
+            keywords = listOf("profit", "loss", "margin", "markup", "selling price", "cost price", "business")),
+        ToolDefinition("bmr", "Calorie & BMR Calculator", "Daily calories to maintain or lose weight", Health, Icons.Outlined.LocalFireDepartment,
+            keywords = listOf("calorie", "bmr", "tdee", "diet", "weight loss", "kcal", "metabolism")),
+        ToolDefinition("speed", "Speed, Distance & Time", "Find any one from the other two", Everyday, Icons.Outlined.Speed,
+            keywords = listOf("speed", "distance", "time", "km/h", "travel", "velocity")),
+        ToolDefinition("cgpa", "CGPA to Percentage", "Convert CGPA to percentage and back", Everyday, Icons.Outlined.School,
+            keywords = listOf("cgpa", "gpa", "percentage", "cbse", "marks", "grade")),
     )
 }
 
@@ -88,6 +146,25 @@ object CalculatorHubContent : ToolContentProvider {
             "electricity" -> ElectricityScreen(host)
             "bmi" -> BmiScreen(host)
             "salary" -> SalaryScreen(host)
+            "scientific" -> ScientificScreen(host)
+            "graph" -> GraphScreen(host)
+            "quadratic" -> QuadraticScreen(host)
+            "stats" -> StatsScreen(host)
+            "gcdlcm" -> GcdLcmScreen(host)
+            "numbase" -> NumberBaseScreen(host)
+            "roman" -> RomanScreen(host)
+            "sip" -> SipScreen(host)
+            "lumpsum" -> LumpsumScreen(host)
+            "fd" -> FdScreen(host)
+            "rd" -> RdScreen(host)
+            "interest" -> InterestScreen(host)
+            "cagr" -> CagrScreen(host)
+            "inflation" -> InflationScreen(host)
+            "gratuity" -> GratuityScreen(host)
+            "profit" -> ProfitScreen(host)
+            "bmr" -> BmrScreen(host)
+            "speed" -> SpeedScreen(host)
+            "cgpa" -> CgpaScreen(host)
         }
     }
 }

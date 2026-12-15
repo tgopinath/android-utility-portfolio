@@ -38,7 +38,7 @@ object AppModule {
         onboardingPoints = listOf(
             "Speed test, Wi-Fi analyzer and data usage",
             "Battery, storage, screen time and device details",
-            "Flashlight, magnifier, level, compass, sound meter and more",
+            "Flashlight, magnifier, level, compass, metal detector, protractor and more",
         ),
         privacyPolicyUrl = BuildConfig.PRIVACY_POLICY_URL.ifBlank { null },
         contactEmail = BuildConfig.CONTACT_EMAIL.ifBlank { null },

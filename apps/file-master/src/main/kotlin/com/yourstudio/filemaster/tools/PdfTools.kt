@@ -97,7 +97,7 @@ internal class PdfLoader(private val context: Context, private val output: Outpu
 }
 
 @Composable
-private fun PasswordCard(name: String, error: String?, onUnlock: (String) -> Unit) {
+internal fun PasswordCard(name: String, error: String?, onUnlock: (String) -> Unit) {
     var pw by remember { mutableStateOf("") }
     PortfolioCard(Modifier.fillMaxWidth()) {
         Text("$name is password-protected", style = MaterialTheme.typography.titleSmall)

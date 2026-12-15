@@ -16,6 +16,8 @@ import androidx.compose.material.icons.outlined.Vibration
 import androidx.compose.material.icons.outlined.WaterDrop
 import androidx.compose.material.icons.outlined.Wifi
 import androidx.compose.material.icons.outlined.ZoomIn
+import androidx.compose.material.icons.outlined.Sensors
+import androidx.compose.material.icons.outlined.Architecture
 import androidx.compose.runtime.Composable
 import com.yourstudio.shared.commonui.ToolContentProvider
 import com.yourstudio.shared.commonui.ToolHost
@@ -54,6 +56,10 @@ object PhoneToolkitTools {
             keywords = listOf("ruler", "measure", "scale", "cm", "inch", "length")),
         ToolDefinition("level", "Level Meter", "Spirit level and angle finder", Sensors, Icons.Outlined.WaterDrop,
             keywords = listOf("level", "spirit level", "bubble", "angle", "tilt", "inclinometer")),
+        ToolDefinition("metal", "Metal Detector", "Find iron, steel and magnets with the magnetic sensor", Sensors, Icons.Outlined.Sensors,
+            keywords = listOf("metal", "detector", "magnet", "magnetometer", "iron", "steel", "stud finder", "µt", "emf")),
+        ToolDefinition("protractor", "Protractor", "Measure angles on the screen", Camera, Icons.Outlined.Architecture,
+            keywords = listOf("protractor", "angle", "degree", "measure angle", "geometry")),
         ToolDefinition("compass", "Compass", "Direction and magnetic heading", Sensors, Icons.Outlined.Explore,
             keywords = listOf("compass", "direction", "north", "heading", "vastu")),
         ToolDefinition("soundmeter", "Sound Meter", "Approximate loudness in decibels", Sensors, Icons.Outlined.GraphicEq,
@@ -80,6 +86,8 @@ object PhoneToolkitContent : ToolContentProvider {
             "ruler" -> RulerScreen(host)
             "level" -> LevelScreen(host)
             "compass" -> CompassScreen(host)
+            "metal" -> MetalDetectorScreen(host)
+            "protractor" -> ProtractorScreen(host)
             "soundmeter" -> SoundMeterScreen(host)
             "vibration" -> VibrationScreen(host)
         }

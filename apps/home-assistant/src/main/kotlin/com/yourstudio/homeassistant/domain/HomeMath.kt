@@ -46,6 +46,18 @@ object WaterMath {
     /** Days (up to [today]) on which the total reached the target. */
     fun goalDays(totals: Map<LocalDate, Int>, targetMl: Int): Set<LocalDate> = totals.filterValues { targetMl > 0 && it >= targetMl }.keys
 
+    /**
+     * Suggested daily target: 35 ml per kg of body weight, plus 500 ml for every 30 minutes of
+     * exercise, plus 500 ml in hot weather; rounded to 50 ml and kept between 1.5 and 5 litres.
+     * A common rule of thumb, not medical advice.
+     */
+    fun suggestedGoal(weightKg: Double, exerciseMinutes: Int, hot: Boolean): Int {
+        require(weightKg in 20.0..300.0) { "Weight must be between 20 and 300 kg" }
+        require(exerciseMinutes in 0..600) { "Exercise must be between 0 and 600 minutes" }
+        val ml = weightKg * 35 + exerciseMinutes / 30.0 * 500 + if (hot) 500 else 0
+        return (Math.round(ml / 50.0) * 50).toInt().coerceIn(1500, 5000)
+    }
+
     fun formatMl(ml: Int): String = if (ml >= 1000) Num.format(ml / 1000.0, 2) + " L" else "$ml ml"
 }
 

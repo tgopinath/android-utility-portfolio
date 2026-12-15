@@ -2,4 +2,6 @@
     <string name="app_name">Time Tools</string>
     <string name="widget_countdown_name">Countdowns</string>
     <string name="widget_countdown_description">Days left to your upcoming events</string>
+    <string name="widget_timer_name">Quick timer</string>
+    <string name="widget_timer_description">Start a 1, 5, 10 or 15 minute timer with one tap</string>
 </resources>

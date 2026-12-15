@@ -245,7 +245,7 @@ class EngineTest {
     // ---------------------------------------------------------------- app
 
     @Test fun catalogueAndSearch() {
-        assertEquals(15, FileMasterTools.all.map { it.id }.toSet().size)
+        assertEquals(18, FileMasterTools.all.map { it.id }.toSet().size)
         assertEquals("pdftools", ToolSearch.search(FileMasterTools.all, "merge pdf").first().id)
         assertEquals("phototopdf", ToolSearch.search(FileMasterTools.all, "jpg to pdf").first().id)
         assertEquals("ocr", ToolSearch.search(FileMasterTools.all, "image to text").first().id)
@@ -278,5 +278,18 @@ class EngineTest {
         compose.setContent { PortfolioTheme { UnicodeScreen(host) } }
         compose.onNodeWithText("Text or emoji").performTextInput("₹")
         compose.onNodeWithText("U+20B9 · Indian rupee sign").performScrollTo().assertExists()
+    }
+
+    @Test fun signatureIsStampedOnTheChosenPageOnly() {
+        val src = pdf(3)
+        val sig = android.graphics.Bitmap.createBitmap(40, 20, android.graphics.Bitmap.Config.ARGB_8888).apply { eraseColor(android.graphics.Color.BLUE) }
+        val out = tmp.newFile("signed.pdf")
+        PdfEngine.stamp(src, 1, sig, com.yourstudio.filemaster.domain.StampBox(0.5f, 0.8f, 0.3f, 0.1f), out)
+        PDDocument.load(out).use { d ->
+            assertEquals(3, d.numberOfPages)
+            assertEquals(listOf(0, 1, 2), widths(out))          // pages kept, in order, not rasterised
+            val images = d.pages.map { p -> p.resources?.let { r -> r.xObjectNames.count { r.isImageXObject(it) } } ?: 0 }
+            assertEquals(listOf(0, 1, 0), images)
+        }
     }
 }

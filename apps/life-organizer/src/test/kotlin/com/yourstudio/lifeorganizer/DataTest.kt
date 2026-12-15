@@ -81,7 +81,7 @@ class DataTest {
     }
 
     @Test fun emptyNewNoteIsNotSavedAndEditsUpdate() = runTest {
-        val vm = NotesViewModel(db)
+        val vm = NotesViewModel(db, context)
         assertEquals(0L, vm.save(0, "  ", "", ""))
         val id = vm.save(0, "Groceries", "- milk", "Home")
         assertEquals(id, vm.save(id, "Groceries", "- milk\n- eggs", "Home"))
@@ -114,5 +114,27 @@ class DataTest {
     @Test fun clipsAreNotDuplicated() = runTest {
         assertTrue(db.clips().insert(com.yourstudio.lifeorganizer.data.ClipEntity(text = "A-12, MG Road", createdAt = 1)) != -1L)
         assertEquals(-1L, db.clips().insert(com.yourstudio.lifeorganizer.data.ClipEntity(text = "A-12, MG Road", createdAt = 2)))
+    }
+
+    @Test fun encryptedNotesBackupRoundTrip(): Unit = kotlinx.coroutines.runBlocking {
+        val b = com.yourstudio.lifeorganizer.domain.NotesBackup
+        db.notes().insert(com.yourstudio.lifeorganizer.data.NoteEntity(title = "Shopping", body = "**Milk**\n- [ ] eggs", category = "Home", pinned = true, createdAt = 1, updatedAt = 2))
+        db.notes().insert(com.yourstudio.lifeorganizer.data.NoteEntity(title = "Old", body = "x", archived = true, createdAt = 3, updatedAt = 4))
+        val file = b.encrypt(b.toJson(db.notes().allNotes()), "correct horse".toCharArray(), iterations = 20_000)
+        // The plain text never appears in the file.
+        org.junit.Assert.assertFalse(String(file, Charsets.ISO_8859_1).contains("Milk"))
+        val back = b.fromJson(b.decrypt(file, "correct horse".toCharArray()))
+        org.junit.Assert.assertEquals(listOf("Shopping", "Old"), back.map { it.title }.sorted().reversed())
+        org.junit.Assert.assertTrue(back.first { it.title == "Shopping" }.pinned)
+        org.junit.Assert.assertTrue(back.first { it.title == "Old" }.archived)
+        // Importing into the same phone adds nothing; into an empty one adds both.
+        org.junit.Assert.assertEquals(0, b.newOnly(db.notes().allNotes(), back).size)
+        org.junit.Assert.assertEquals(2, b.newOnly(emptyList(), back).size)
+        // Wrong password and a changed byte are both refused.
+        org.junit.Assert.assertThrows(com.yourstudio.lifeorganizer.domain.BackupException::class.java) { b.decrypt(file, "wrong password".toCharArray()) }
+        val tampered = file.copyOf().also { it[it.size - 5] = (it[it.size - 5].toInt() xor 1).toByte() }
+        org.junit.Assert.assertThrows(com.yourstudio.lifeorganizer.domain.BackupException::class.java) { b.decrypt(tampered, "correct horse".toCharArray()) }
+        org.junit.Assert.assertThrows(com.yourstudio.lifeorganizer.domain.BackupException::class.java) { b.decrypt("hello".toByteArray(), "correct horse".toCharArray()) }
+        org.junit.Assert.assertThrows(com.yourstudio.lifeorganizer.domain.BackupException::class.java) { b.encrypt(ByteArray(1), "short".toCharArray()) }
     }
 }

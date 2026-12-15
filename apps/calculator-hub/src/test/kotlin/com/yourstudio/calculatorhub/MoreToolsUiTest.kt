@@ -1,6 +1,7 @@
 package com.yourstudio.calculatorhub
 
 import androidx.compose.ui.test.junit4.createComposeRule
+import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
@@ -9,6 +10,9 @@ import com.yourstudio.calculatorhub.tools.CalculatorHubTools
 import com.yourstudio.calculatorhub.tools.FuelScreen
 import com.yourstudio.calculatorhub.tools.SalaryScreen
 import com.yourstudio.calculatorhub.tools.UnitConverterScreen
+import com.yourstudio.calculatorhub.tools.ScientificScreen
+import com.yourstudio.calculatorhub.tools.SipScreen
+import com.yourstudio.calculatorhub.tools.RomanScreen
 import com.yourstudio.shared.commonui.ToolHost
 import com.yourstudio.shared.core.tool.ToolDefinition
 import com.yourstudio.shared.core.tool.ToolSearch
@@ -33,7 +37,7 @@ class MoreToolsUiTest {
     @get:Rule val compose = createComposeRule()
     private fun tool(id: String) = CalculatorHubTools.all.first { it.id == id }
 
-    @Test fun catalogueHasAllFifteenTools() = assertEquals(15, CalculatorHubTools.all.map { it.id }.toSet().size)
+    @Test fun catalogueHasAllThirtyFourTools() = assertEquals(34, CalculatorHubTools.all.map { it.id }.toSet().size)
 
     @Test fun searchAliases() {
         assertEquals("emi", ToolSearch.search(CalculatorHubTools.all, "loan").first().id)
@@ -41,6 +45,39 @@ class MoreToolsUiTest {
         assertEquals("fuel", ToolSearch.search(CalculatorHubTools.all, "petrol").first().id)
         assertEquals("salary", ToolSearch.search(CalculatorHubTools.all, "in hand").first().id)
         assertEquals("currency", ToolSearch.search(CalculatorHubTools.all, "dollar").first().id)
+        assertEquals("scientific", ToolSearch.search(CalculatorHubTools.all, "sin").first().id)
+        assertEquals("sip", ToolSearch.search(CalculatorHubTools.all, "mutual fund").first().id)
+        assertEquals("fd", ToolSearch.search(CalculatorHubTools.all, "fixed deposit").first().id)
+    }
+
+    @Test fun scientificKeypadEvaluates() {
+        compose.setContent { PortfolioTheme { ScientificScreen(Host(tool("scientific"))) } }
+        compose.onNodeWithContentDescription("Square root").performClick()
+        compose.onNodeWithText("8").performClick(); compose.onNodeWithText("1").performClick()
+        compose.onNodeWithContentDescription("Equals").performClick()
+        compose.onNodeWithContentDescription("Expression 9").assertExists()
+    }
+
+    @Test fun sipFormCalculatesAndRestores() {
+        compose.setContent { PortfolioTheme { SipScreen(Host(tool("sip"), """{"monthly":"5000","rate":"12","years":"10"}""")) } }
+        compose.onNodeWithText("₹11,61,695").assertExists()
+    }
+
+    @Test fun formShowsFriendlyErrors() {
+        compose.setContent { PortfolioTheme { RomanScreen(Host(tool("roman"))) } }
+        compose.onNodeWithText("Convert").performScrollTo().performClick()
+        compose.onNodeWithText("Enter number (1 to 3999)").assertExists()
+    }
+
+    @Test fun frankfurterV2KeepsCurrenciesOnly() {
+        val currencies = """[{"iso_code":"INR","name":"Indian Rupee","type":"currency"},{"iso_code":"AED","name":"UAE Dirham","type":"currency"},
+            {"iso_code":"BTC","name":"Bitcoin","type":"crypto"},{"iso_code":"XAU","name":"Gold","type":"metal"},{"iso_code":"EUR","name":"Euro","type":"currency"}]"""
+        val rates = """[{"date":"2026-12-14","base":"EUR","quote":"INR","rate":98.5},{"date":"2026-12-15","base":"EUR","quote":"AED","rate":3.95},
+            {"date":"2026-12-15","base":"EUR","quote":"BTC","rate":0.00001},{"date":"2026-12-15","base":"EUR","quote":"XAU","rate":0.0003}]"""
+        val t = com.yourstudio.calculatorhub.data.FrankfurterProvider.parse(currencies, rates)
+        assertEquals(setOf("EUR", "INR", "AED"), t.perBase.keys)
+        assertEquals("2026-12-15", t.date)
+        assertEquals("UAE Dirham", t.names["AED"])
     }
 
     @Test fun unitConverterDefaultsConvertImmediately() {

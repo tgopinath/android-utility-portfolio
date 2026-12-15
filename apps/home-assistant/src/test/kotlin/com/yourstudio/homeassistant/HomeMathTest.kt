@@ -201,3 +201,15 @@ class HomeMathTest {
         assertEquals(LocalDateTime.parse("2026-12-02T09:00"), ReturnMath.reminderStart(d("2026-12-04"), 2))
     }
 }
+
+class WaterGoalTest {
+    @org.junit.Test fun goalFromWeightActivityAndHeat() {
+        val w = com.yourstudio.homeassistant.domain.WaterMath
+        org.junit.Assert.assertEquals(2450, w.suggestedGoal(70.0, 0, false))      // 70 × 35
+        org.junit.Assert.assertEquals(3450, w.suggestedGoal(70.0, 60, false))     // + 2 × 500
+        org.junit.Assert.assertEquals(3950, w.suggestedGoal(70.0, 60, true))      // + 500 heat
+        org.junit.Assert.assertEquals(1500, w.suggestedGoal(30.0, 0, false))      // floor
+        org.junit.Assert.assertEquals(5000, w.suggestedGoal(150.0, 90, true))     // ceiling
+        org.junit.Assert.assertEquals(2100, w.suggestedGoal(60.0, 0, false))
+    }
+}

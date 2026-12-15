@@ -3,7 +3,7 @@
 | Service | Used by | Status | Needs from you |
 |---|---|---|---|
 | Firebase Analytics + Crashlytics | all apps | Integrated, inactive | Firebase project, one `google-services.json` per app |
-| Exchange rates | Currency Converter | Integrated: Frankfurter (ECB), verified live 2026-11-26 | Nothing (keyless). Swap provider via `ExchangeRateProvider` |
+| Exchange rates | Currency Converter | Integrated: Frankfurter v2 (ECB + other central banks, 161 currencies), verified live 2026-12-15 | Nothing (keyless). Swap provider via `ExchangeRateProvider` |
 | Internet speed test | Phone Toolkit | Integrated: Cloudflare speed-test endpoints (`speed.cloudflare.com/__down`, `/__up`), verified reachable 2026-11-27 | Confirm Cloudflare's terms suit a commercial app, or pick another provider (`SpeedTestProvider`) |
 | Google Play Billing | Premium | Not started | Play Console products |
 | QR/barcode scan, document scanner | Life Organizer | Integrated: Google code scanner, ML Kit barcode + document scanner (on-device, via Play services) | Nothing. Devices without Google Play services get a clear error |
@@ -17,7 +17,7 @@
 
 ## Open decisions
 
-- **Exchange rates**: defaulted to Frankfurter (`https://api.frankfurter.dev/v1`, keyless, ECB reference rates, ~30 currencies incl. INR, no AED/SAR, updated each working day). Rates are cached in Room with their publication date; a failed refresh keeps the old table and says so. To use a keyed provider with more currencies, implement `ExchangeRateProvider` and change one `@Binds` in `AppModule`.
+- **Exchange rates**: Frankfurter v2 (`https://api.frankfurter.dev/v2/currencies` and `/v2/rates?base=EUR`, keyless). 161 fiat currencies including INR, AED and SAR; crypto and metals in the same feed are filtered out. Each currency has its own date; the newest is shown. Rates are cached in Room with their publication date; a failed refresh keeps the old table and says so. To use a keyed provider with more currencies, implement `ExchangeRateProvider` and change one `@Binds` in `AppModule`.
 - **Speed test**: defaulted to Cloudflare's public endpoints — the ones speed.cloudflare.com uses, documented in Cloudflare's open-source `@cloudflare/speedtest` library. Keyless, no account. Ping = median of 12 empty requests minus the server's reported processing time; download/upload = parallel streams for a fixed time, ignoring the first 1.5 s ramp-up; a data cap per direction (Light ≈ 120 MB, Full ≈ 1 GB) protects mobile plans. Any failure shows an error; no result is ever estimated. **Before release, confirm Cloudflare's terms allow use from a commercial app.** Alternative: M-Lab NDT7 (open, but publishes test data including IP addresses as open data). Swap by implementing `SpeedTestProvider` and changing one `@Provides` in `AppModule`.
 
 ## Third-party libraries added for File Master

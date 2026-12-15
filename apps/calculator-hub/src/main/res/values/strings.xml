@@ -1,3 +1,5 @@
 <resources>
     <string name="app_name">Calculator Hub</string>
+    <string name="widget_calc_name">Quick calculator</string>
+    <string name="widget_calc_description">A calculator on your home screen</string>
 </resources>

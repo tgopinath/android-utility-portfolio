@@ -35,7 +35,7 @@ object AppModule {
         categories = CalculatorHubTools.categories,
         tools = CalculatorHubTools.all,
         onboardingPoints = listOf(
-            "15 calculators: EMI, GST, salary, age, BMI, unit and currency conversion and more",
+            "34 calculators: scientific, graphs, EMI, GST, SIP, FD, salary, BMI, unit and currency conversion and more",
             "Works offline — no sign-up (currency rates need the internet to update)",
             "Save results to History and star your favourite tools",
         ),

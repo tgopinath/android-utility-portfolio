@@ -16,3 +16,18 @@ class CalculatorInputTest {
     @Test fun percentNeedsNumber() = assertEquals("5%", type("%5%"))
     @Test fun backspace() = assertEquals("12", CalculatorInput.backspace("123"))
 }
+
+class QuickCalcWidgetKeysTest {
+    @org.junit.Test fun widgetKeysWorkLikeTheCalculator() {
+        var state = "" to ""
+        listOf("1", "2", "+", "3", "×", "2").forEach { state = com.yourstudio.calculatorhub.widget.QuickCalcKeys.press(state.first, state.second, it) }
+        org.junit.Assert.assertEquals("12+3×2", state.first)
+        state = com.yourstudio.calculatorhub.widget.QuickCalcKeys.press(state.first, state.second, "=")
+        org.junit.Assert.assertEquals("18" to "18", state)
+        state = com.yourstudio.calculatorhub.widget.QuickCalcKeys.press(state.first, state.second, "5") // new sum after "="
+        org.junit.Assert.assertEquals("5", state.first)
+        state = com.yourstudio.calculatorhub.widget.QuickCalcKeys.press("8÷0", "", "=")
+        org.junit.Assert.assertEquals("Can't divide by zero", state.second)
+        org.junit.Assert.assertEquals("" to "", com.yourstudio.calculatorhub.widget.QuickCalcKeys.press("12", "", "C"))
+    }
+}

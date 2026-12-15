@@ -154,3 +154,40 @@ class FileMathTest {
         assertEquals("https://example.com", BarcodeMath.validate(BarcodeKind.QR, "https://example.com").getOrThrow())
     }
 }
+
+class SignAndJunkMathTest {
+    private val sp = com.yourstudio.filemaster.domain.SignaturePlacement
+
+    @org.junit.Test fun placementLandsInTheSameSpotOnRotatedPages() {
+        // A 600 × 800 page. The display-space bottom-left corner must map to the page corner that is shown there.
+        fun corner(rot: Int) = sp.apply(sp.matrix(rot, 0f, 0f, 600f, 800f), 0f, 0f)
+        org.junit.Assert.assertEquals(0f to 0f, corner(0))
+        org.junit.Assert.assertEquals(600f to 0f, corner(90))     // shown clockwise: user bottom-right is at the display's bottom-left
+        org.junit.Assert.assertEquals(600f to 800f, corner(180))
+        org.junit.Assert.assertEquals(0f to 800f, corner(270))
+        org.junit.Assert.assertEquals(800f to 600f, sp.displaySize(90, 600f, 800f))
+        // Display top-left (0, displayH) on a 90° page is the user origin.
+        org.junit.Assert.assertEquals(0f to 0f, sp.apply(sp.matrix(90, 0f, 0f, 600f, 800f), 0f, 600f))
+        // Crop box offset is respected.
+        org.junit.Assert.assertEquals(10f to 20f, sp.apply(sp.matrix(0, 10f, 20f, 600f, 800f), 0f, 0f))
+        val r = sp.displayRect(com.yourstudio.filemaster.domain.StampBox(0.5f, 0.8f, 0.25f, 0.1f), 600f, 800f)
+        org.junit.Assert.assertArrayEquals(floatArrayOf(300f, 80f, 150f, 80f), r, 1e-3f)
+    }
+
+    @org.junit.Test fun junkRulesNeverFlagOrdinaryRecentFiles() {
+        val j = com.yourstudio.filemaster.domain.JunkRules
+        val now = 1_800_000_000_000L
+        val mb = 1024L * 1024
+        fun c(name: String, size: Long = 1000, ageDays: Int = 1, path: String = "Download") = j.classify(name, path, size, now - ageDays * 86_400_000L, now, 100 * mb, 365)
+        org.junit.Assert.assertTrue(c("photo.jpg").isEmpty())
+        org.junit.Assert.assertEquals(setOf(com.yourstudio.filemaster.domain.JunkKind.TEMP), c("video.mp4.crdownload"))
+        org.junit.Assert.assertEquals(setOf(com.yourstudio.filemaster.domain.JunkKind.TEMP), c("~\$report.docx"))
+        org.junit.Assert.assertEquals(setOf(com.yourstudio.filemaster.domain.JunkKind.LOGS), c("debug.log"))
+        org.junit.Assert.assertEquals(setOf(com.yourstudio.filemaster.domain.JunkKind.LOGS), c("a.jpg", path = "DCIM/.thumbnails"))
+        org.junit.Assert.assertEquals(setOf(com.yourstudio.filemaster.domain.JunkKind.INSTALLERS), c("WhatsApp.apk"))
+        org.junit.Assert.assertEquals(setOf(com.yourstudio.filemaster.domain.JunkKind.EMPTY), c("note.txt", size = 0))
+        org.junit.Assert.assertEquals(setOf(com.yourstudio.filemaster.domain.JunkKind.LARGE), c("movie.mkv", size = 700 * mb))
+        org.junit.Assert.assertEquals(setOf(com.yourstudio.filemaster.domain.JunkKind.OLD), c("old.pdf", ageDays = 400))
+        org.junit.Assert.assertEquals(setOf(com.yourstudio.filemaster.domain.JunkKind.INSTALLERS, com.yourstudio.filemaster.domain.JunkKind.LARGE, com.yourstudio.filemaster.domain.JunkKind.OLD), c("game.apk", size = 150 * mb, ageDays = 800))
+    }
+}

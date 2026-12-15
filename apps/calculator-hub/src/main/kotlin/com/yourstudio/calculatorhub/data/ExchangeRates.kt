@@ -21,22 +21,42 @@ interface ExchangeRateProvider {
 }
 
 /**
- * Frankfurter (https://frankfurter.dev): free, no key, European Central Bank reference
- * rates published once per working day (~30 currencies; no AED/SAR). Verified 2026-11-26.
+ * Frankfurter v2 (https://frankfurter.dev): free, no key. Reference rates from the ECB and other
+ * central banks, about 160 world currencies (crypto and metals are left out). Each currency
+ * carries its own publication date; the table shows the newest. Verified 2026-12-15: 161 currencies.
  */
 class FrankfurterProvider @Inject constructor() : ExchangeRateProvider {
-    override val name = "European Central Bank via Frankfurter"
-    private val baseUrl = "https://api.frankfurter.dev/v1"
+    override val name = "European Central Bank and other central banks via Frankfurter"
+    private val baseUrl = "https://api.frankfurter.dev/v2"
 
     override suspend fun latest(): RateTable = withContext(Dispatchers.IO) {
-        val names = JSONObject(get("$baseUrl/currencies"))
-        val latest = JSONObject(get("$baseUrl/latest?base=EUR"))
-        val rates = latest.getJSONObject("rates")
-        val perBase = buildMap {
-            put("EUR", BigDecimal.ONE)
-            rates.keys().forEach { put(it, BigDecimal(rates.get(it).toString())) }
+        parse(get("$baseUrl/currencies"), get("$baseUrl/rates?base=EUR"))
+    }
+
+    companion object {
+        /** Builds the table from the two v2 responses; only type "currency" is kept. */
+        fun parse(currenciesJson: String, ratesJson: String): RateTable {
+            val cur = org.json.JSONArray(currenciesJson)
+            val names = mutableMapOf<String, String>()
+            for (i in 0 until cur.length()) {
+                val c = cur.getJSONObject(i)
+                if (c.optString("type", "currency") == "currency") names[c.getString("iso_code")] = c.optString("name", c.getString("iso_code"))
+            }
+            val rates = org.json.JSONArray(ratesJson)
+            val perBase = linkedMapOf("EUR" to BigDecimal.ONE)
+            var date = ""
+            for (i in 0 until rates.length()) {
+                val r = rates.getJSONObject(i)
+                val code = r.getString("quote")
+                if (code !in names) continue
+                val v = BigDecimal(r.get("rate").toString())
+                if (v.signum() <= 0) continue
+                perBase[code] = v
+                r.optString("date").takeIf { it > date }?.let { date = it }
+            }
+            names.putIfAbsent("EUR", "Euro")
+            return RateTable("European Central Bank and other central banks via Frankfurter", "EUR", date, names.filterKeys { it in perBase }, perBase)
         }
-        RateTable(name, latest.getString("base"), latest.getString("date"), names.keys().asSequence().associateWith { names.getString(it) }, perBase)
     }
 
     private fun get(url: String): String {

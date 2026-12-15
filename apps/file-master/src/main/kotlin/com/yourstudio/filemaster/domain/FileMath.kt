@@ -434,3 +434,66 @@ object BarcodeMath {
         }
     }
 }
+
+// ================================================================ PDF signature placement
+
+/** Where the signature goes, as fractions of the page as displayed: left, top and width (0..1); height follows the image. */
+data class StampBox(val left: Float, val top: Float, val width: Float, val height: Float)
+
+object SignaturePlacement {
+    /**
+     * PDF transform (a, b, c, d, e, f) from "display space" (origin at the bottom-left of the page as
+     * it is shown, y up) to the page's own user space, for /Rotate 0, 90, 180 or 270 and a crop box at
+     * (llx, lly) of unrotated size w × h. Lets a signature placed on the preview land in the same spot.
+     */
+    fun matrix(rotation: Int, llx: Float, lly: Float, w: Float, h: Float): FloatArray = when (((rotation % 360) + 360) % 360) {
+        90 -> floatArrayOf(0f, 1f, -1f, 0f, llx + w, lly)
+        180 -> floatArrayOf(-1f, 0f, 0f, -1f, llx + w, lly + h)
+        270 -> floatArrayOf(0f, -1f, 1f, 0f, llx, lly + h)
+        else -> floatArrayOf(1f, 0f, 0f, 1f, llx, lly)
+    }
+
+    /** Size of the page as displayed (width, height). */
+    fun displaySize(rotation: Int, w: Float, h: Float): Pair<Float, Float> = if (rotation % 180 != 0) h to w else w to h
+
+    /** The box in display space (x, y from bottom-left, width, height). */
+    fun displayRect(box: StampBox, displayW: Float, displayH: Float): FloatArray =
+        floatArrayOf(box.left * displayW, displayH - (box.top + box.height) * displayH, box.width * displayW, box.height * displayH)
+
+    fun apply(m: FloatArray, x: Float, y: Float): Pair<Float, Float> = (m[0] * x + m[2] * y + m[4]) to (m[1] * x + m[3] * y + m[5])
+}
+
+// ================================================================ junk cleaner
+
+enum class JunkKind(val label: String, val explain: String) {
+    TEMP("Temporary files", "Unfinished downloads, .tmp and backup copies left behind by apps"),
+    LOGS("Logs and thumbnails", "Log files and thumbnail caches that apps rebuild when needed"),
+    INSTALLERS("App installers", "APK files. Once an app is installed, the installer isn't needed"),
+    EMPTY("Empty files", "Files with nothing in them"),
+    LARGE("Large files", "Big files worth checking. They may still be important"),
+    OLD("Not opened in a long time", "Files not changed for the time you chose. They may still be important"),
+}
+
+object JunkRules {
+    private val tempExt = setOf("tmp", "temp", "bak", "old", "crdownload", "part", "partial", "download", "dmp")
+    private val logExt = setOf("log")
+    private val installerExt = setOf("apk", "apks", "xapk")
+    private val thumbNames = setOf("thumbs.db", ".ds_store", "desktop.ini")
+
+    /**
+     * Every reason a file might be clutter. Nothing is ever selected or deleted from this alone;
+     * the user reviews the list and ticks what to remove.
+     */
+    fun classify(name: String, path: String, size: Long, modified: Long, now: Long, largeBytes: Long, oldDays: Int): Set<JunkKind> {
+        val lower = name.lowercase()
+        val ext = lower.substringAfterLast('.', "")
+        val out = mutableSetOf<JunkKind>()
+        if (ext in tempExt || lower.startsWith("~$") || lower.startsWith(".~")) out += JunkKind.TEMP
+        if (ext in logExt || lower in thumbNames || path.lowercase().split('/').any { it == ".thumbnails" }) out += JunkKind.LOGS
+        if (ext in installerExt) out += JunkKind.INSTALLERS
+        if (size == 0L) out += JunkKind.EMPTY
+        if (size >= largeBytes && largeBytes > 0) out += JunkKind.LARGE
+        if (modified in 1 until now - oldDays * 86_400_000L) out += JunkKind.OLD
+        return out
+    }
+}

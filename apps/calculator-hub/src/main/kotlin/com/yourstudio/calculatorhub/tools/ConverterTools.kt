@@ -144,7 +144,7 @@ internal fun CurrencyScreen(host: ToolHost, vm: ToolsViewModel = hiltViewModel()
                         ResultLine("Last updated", updated),
                     )
                     ResultCard(lines, onCopy = { host.copy("Currency", lines.text("Currency")) }, onShare = { host.share(lines.text("Currency conversion")) },
-                        note = "Reference rates from the ${table.provider}, published once per working day. Banks and card networks charge different rates and fees.")
+                        note = "Reference rates from the ${table.provider}, published on working days. Banks and card networks charge different rates and fees.")
                     SaveRow { host.saveToHistory("${amount} $from = ${money(result)} $to (${table.date})", "Currency", payloadOf("amount" to amount, "from" to from, "to" to to)) }
                 }
                 Row(verticalAlignment = Alignment.CenterVertically) {

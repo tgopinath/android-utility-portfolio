@@ -1,5 +1,6 @@
 package com.yourstudio.timetools.alarm
 
+import androidx.glance.appwidget.updateAll
 import android.app.NotificationManager
 import android.app.PendingIntent
 import android.content.BroadcastReceiver
@@ -67,6 +68,7 @@ class AlarmReceiver : BroadcastReceiver() {
                 db.clocks().upsertTimer(t.copy(endsAtWall = null, remainingMs = 0, finished = true))
                 post(context, timerNotificationId(id), AlarmScheduler.CHANNEL_TIMERS, "${t.label.ifBlank { "Timer" }} is done", "Set for ${TimerMath.format(t.durationMs)}",
                     "tool/timers", stopAction = pendingSelf(context, ACTION_STOP_TIMER, id))
+                runCatching { com.yourstudio.timetools.widget.QuickTimerWidget().updateAll(context) }
             }
             ACTION_STOP_TIMER -> nm.cancel(timerNotificationId(id))
             ACTION_POMODORO -> {

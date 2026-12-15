@@ -39,7 +39,7 @@ import java.time.LocalDateTime
 
 @EntryPoint
 @InstallIn(SingletonComponent::class)
-interface WidgetEntryPoint { fun database(): TimeDatabase }
+interface WidgetEntryPoint { fun database(): TimeDatabase; fun scheduler(): com.yourstudio.timetools.alarm.AlarmScheduler }
 
 /** Up to 4 upcoming countdowns (pinned first). Refreshed hourly and whenever countdowns change. */
 class CountdownWidget : GlanceAppWidget() {

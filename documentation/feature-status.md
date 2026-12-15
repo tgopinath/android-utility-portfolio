@@ -1,6 +1,6 @@
 # Feature status
 
-Updated 2026-11-30. "Done" means: screen, validation, correct results, copy/share, history, and passing tests. Nothing here is a placeholder.
+Updated 2026-12-15. "Done" means: screen, validation, correct results, copy/share, history, and passing tests. Nothing here is a placeholder.
 
 | # | App | Tool | Status | Tests | Notes / external dependency |
 |---|---|---|---|---|---|
@@ -13,13 +13,13 @@ Updated 2026-11-30. "Done" means: screen, validation, correct results, copy/shar
 | 7 | 01 Calculator Hub | Date Calculator | Done | 5 tests | Working days skip Sat/Sun only; public holidays not included |
 | 8 | 01 Calculator Hub | Time Calculator | Done | 3 tests | 12/24-hour follows Settings, switchable per screen |
 | 9 | 01 Calculator Hub | Unit Converter | Done | 7 tests (all pairs round-trip) | 10 categories, 89 units; includes tola, quintal, gaj |
-| 10 | 01 Calculator Hub | Currency Converter | Done | Engine + cache tests; live API verified on device | Frankfurter/ECB, ~30 currencies, no AED/SAR; cached offline |
+| 10 | 01 Calculator Hub | Currency Converter | Done | Engine + cache tests; live API verified on device | Frankfurter v2 (keyless): 160+ currencies incl. AED/SAR from the ECB and other central banks; crypto and metals left out; cached offline |
 | 11 | 01 Calculator Hub | Fuel Cost Calculator | Done | Engine + UI test | km/L or L/100 km |
 | 12 | 01 Calculator Hub | Electricity Bill Calculator | Done | 3 tests | Telescopic slabs; saved tariff profiles; labelled estimate |
 | 13 | 01 Calculator Hub | BMI Calculator | Done | Engine test | Measurement history (Room); WHO adult cut-offs + disclaimer |
 | 14 | 01 Calculator Hub | Tip Calculator | Done | 3 tests |  |
 | 15 | 01 Calculator Hub | Salary Calculator | Done | Engine + UI test | PF, PT, optional new-regime tax (FY 2025-26 slabs, no surcharge) |
-| 16 | 02 Life Organizer | Quick Notes | Done | Markup + save tests | Light markup (bold/italic/strike/heading/list/tasks), autosave, pin, archive, categories, search |
+| 16 | 02 Life Organizer | Quick Notes | Done | Markup + save tests | Light markup (bold/italic/strike/heading/list/tasks), autosave, pin, archive, categories, search. Encrypted backup file (AES-256-GCM, PBKDF2 password) to save and restore; no cloud sync (no backend) |
 | 17 | 02 Life Organizer | Sticky Notes | Done | — | 6 colours, pin; Glance home-screen widget (pinned first) |
 | 18 | 02 Life Organizer | Daily To-Do | Done | — | Priority, due date, category; Today/Upcoming/Overdue/Completed filters |
 | 19 | 02 Life Organizer | Habit Tracker | Done | Streak + DB tests | Week row, month calendar, current/longest streak, %, history |
@@ -94,7 +94,7 @@ Updated 2026-11-30. "Done" means: screen, validation, correct results, copy/shar
 | 88 | 06 File Master | Case Converter | Done | Case 1 + UI 1 tests | Upper, lower, title, sentence, toggle + camel/snake/kebab/constant; locale-aware; counts |
 | 89 | 06 File Master | Barcode Generator | Done | Validation 1 + scan-back 1 tests | 13 formats with check-digit completion; every format is decoded back by ZXing in tests; quiet zone added for Data Matrix/Aztec; PNG export/share |
 | 90 | 06 File Master | Metadata Viewer | Done | — | Name, size, type, dates; image EXIF and GPS warning with "copy without location"; PDF and audio/video details. Read on device only |
-| 91 | 07 Home & Daily Assistant | Water Intake Reminder | Done | Math 1 + gate 1 tests | Goal, quick-add sizes, today log, 7-day chart, streak; reminders between chosen hours, stop once goal reached. Not medical advice |
+| 91 | 07 Home & Daily Assistant | Water Intake Reminder | Done | Math 1 + gate 1 tests | Goal (or worked out from weight, exercise and heat: 35 ml/kg + 500 ml per 30 min + 500 ml), quick-add sizes, today log, 7-day chart, streak; reminders between chosen hours, stop once goal reached. No Health Connect/Fit sync. Not medical advice |
 | 92 | 07 Home & Daily Assistant | Medicine Reminder | Done | Math 2 + gate/DB 3 tests | User-typed dose only (never suggests one). Taken/Skipped/Missed (60 min grace), notification "Done" marks taken, 30-day adherence, 14-day history |
 | 93 | 07 Home & Daily Assistant | Cooking Measurement Converter | Done | Math 3 + UI 1 tests | US/metric cups and spoons; weight↔volume only with a chosen ingredient density (approximate, labelled); °C/°F/gas mark |
 | 94 | 07 Home & Daily Assistant | Recipe Quantity Calculator | Done | Math 1 + DB 1 tests | Saved recipes, free-text units, kitchen fractions, whole-item rounding note, copy/share |
@@ -105,6 +105,38 @@ Updated 2026-11-30. "Done" means: screen, validation, correct results, copy/shar
 | 99 | 07 Home & Daily Assistant | Warranty Tracker | Done | Math 1 + gate 1 tests | Receipt photo/PDF kept app-private, expiry status, reminder N days before |
 | 100 | 07 Home & Daily Assistant | Return Date Reminder | Done | Math 1 + gate 1 tests | Deadline from window or date, status, daily reminder until deadline while not returned |
 
-**Done: 85 / 100** — Calculator Hub, Life Organizer, Time Tools, Phone Toolkit, Home & Daily Assistant and File Master complete. Money Tools (15 tools) skipped for now.
+
+## Added 2026-12-15 (feature-gap work)
+
+| # | App | Tool | Status | Tests | Notes |
+|---|---|---|---|---|---|
+| 101 | 01 Calculator Hub | Scientific Calculator | Done | Parser 11 tests + UI 1 | Own recursive-descent parser: precedence, right-assoc ^, implicit ×, auto-closing brackets, trig/inverse/hyperbolic, ln/log/log2, √ ∛ root(x,n), x², !, nCr/nPr, %, π, e, Ans, M+ M− MR MC, Deg/Rad. Exact answers at multiples of 90°. Each "=" saved to History |
+| 102 | 01 Calculator Hub | Graph Plotter | Done | Sampling + grid tests | Up to two functions of x on a Canvas; pinch-zoom, drag, tap to trace; breaks lines at asymptotes and gaps |
+| 103 | 01 Calculator Hub | Quadratic Solver | Done | 1 test | Stable formula, complex roots, vertex |
+| 104 | 01 Calculator Hub | Average & Statistics | Done | 1 test | Mean, median, mode, range, population and sample SD |
+| 105 | 01 Calculator Hub | HCF & LCM | Done | 1 test | Exact (BigInteger) LCM |
+| 106 | 01 Calculator Hub | Number Base Converter | Done | 1 test | Binary, octal, decimal, hex; negatives |
+| 107 | 01 Calculator Hub | Roman Numerals | Done | 1 test + UI 1 | 1–3999; non-standard numerals rejected |
+| 108 | 01 Calculator Hub | SIP Calculator | Done | Known values + UI 1 | ₹5,000/month, 12%, 10 years = ₹11,61,695 (matches Groww) |
+| 109 | 01 Calculator Hub | Lump Sum Calculator | Done | Known value | |
+| 110 | 01 Calculator Hub | FD Calculator | Done | Known value | Quarterly by default (monthly, half-yearly, yearly) |
+| 111 | 01 Calculator Hub | RD Calculator | Done | Hand-worked + bank closed form | Quarterly compounding, as Indian banks |
+| 112 | 01 Calculator Hub | Simple & Compound Interest | Done | Known values | |
+| 113 | 01 Calculator Hub | CAGR Calculator | Done | Known value | |
+| 114 | 01 Calculator Hub | Inflation Calculator | Done | Known value | |
+| 115 | 01 Calculator Hub | Gratuity Calculator | Done | Known values | 15/26 rule, >6 months rounds up, ₹20 lakh cap |
+| 116 | 01 Calculator Hub | Profit & Margin | Done | 1 test | Margin vs markup; price for a target margin |
+| 117 | 01 Calculator Hub | Calorie & BMR Calculator | Done | 1 test | Mifflin–St Jeor; not medical advice |
+| 118 | 01 Calculator Hub | Speed, Distance & Time | Done | 1 test | |
+| 119 | 01 Calculator Hub | CGPA to Percentage | Done | 1 test | CBSE ×9.5 default, factor editable |
+| — | 01 Calculator Hub | Quick calculator widget | Done | Key-handling test | Glance; working keypad on the home screen, same exact-decimal engine |
+| 120 | 05 Phone Toolkit | Metal Detector | Done | Maths test; device-only for the sensor | Magnetometer µT, change from a zero point, adjustable threshold, beep that speeds up. Magnetic metals only (stated) |
+| 121 | 05 Phone Toolkit | Protractor | Done | Angle test | On-screen, two draggable arms. Not camera measuring |
+| — | 04 Time Tools | Quick timer widget | Done | Builds; device-only | 1/5/10/15 min one-tap timers (real Multi Timer timers, exact alarms); shows running ones |
+| 122 | 06 File Master | Sign PDF | Done | Stamp engine test (real PDF) + placement maths | Draw (black/blue), drag and size on a PdfRenderer preview, stamped with PdfBox so original pages and text are kept; works on rotated pages. Visual signature, not a certificate |
+| 123 | 06 File Master | Junk Cleaner | Done | Rules test | Folders picked with the system picker (SAF, no storage permission). Temp, logs/thumbnails, APKs, empty, large, old. Nothing pre-ticked; confirm before delete. Clears its own cache; links to Storage settings for other apps (Android doesn't allow apps to clear them) |
+| 124 | 06 File Master | Share Files Nearby | Done | Builds; device-only | Picks files and opens the share sheet with read access passed on, for Quick Share / Nearby Share or Bluetooth. No own transfer protocol |
+
+**Done: 109 tools** (85 original + 24 added). Money Tools (15 tools) skipped for now.
 
 "Device-only" tools are built and compile and lint cleanly, but their hardware behaviour (camera, flash, sensors, Android usage records) can only be confirmed on a real phone — none of Phone Toolkit, Home & Daily Assistant or File Master has been run on a device yet (notifications, exact alarms, location, camera handoff, speech services, ML Kit downloads and folder access need a real phone).

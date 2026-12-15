@@ -35,9 +35,9 @@ object AppModule {
         categories = FileMasterTools.categories,
         tools = FileMasterTools.all,
         onboardingPoints = listOf(
-            "Merge, split and convert PDFs and photos",
+            "Merge, split, sign and convert PDFs and photos",
             "Compress and resize images, read text from photos",
-            "Browse folders, find duplicates and open ZIP files",
+            "Browse folders, clear junk, find duplicates and share files nearby",
         ),
         privacyPolicyUrl = BuildConfig.PRIVACY_POLICY_URL.ifBlank { null },
         contactEmail = BuildConfig.CONTACT_EMAIL.ifBlank { null },
