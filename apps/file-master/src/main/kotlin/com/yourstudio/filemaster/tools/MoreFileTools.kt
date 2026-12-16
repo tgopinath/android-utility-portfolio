@@ -379,31 +379,6 @@ internal fun JunkCleanerScreen(host: ToolHost, vm: JunkViewModel = hiltViewModel
 
 // ================================================================ Share Files (offline)
 
-@Composable
-internal fun ShareFilesScreen(host: ToolHost) {
-    val context = LocalContext.current
-    val files = remember { mutableStateListOf<Uri>() }
-    val output = remember { OutputStore(context) }
-    val pick = rememberLauncherForActivityResult(ActivityResultContracts.OpenMultipleDocuments()) { picked -> picked.forEach { if (it !in files) files.add(it) } }
-    ToolBody("Send files to a phone nearby without mobile data. Choose the files, tap Send, then pick Quick Share (Nearby Share) or Bluetooth.") {
-        SecondaryButton(if (files.isEmpty()) "Choose files" else "Add more files", { pick.launch(arrayOf("*/*")) }, Modifier.fillMaxWidth())
-        if (files.isEmpty()) EmptyState("No files chosen", "Pick photos, videos, PDFs or anything else.", icon = Icons.AutoMirrored.Outlined.InsertDriveFile)
-        val described = files.map { output.describe(it) }
-        described.forEach { f ->
-            ItemCard(null) {
-                Icon(iconFor(f.mime, false), null, Modifier.size(20.dp), tint = Portfolio.colors.textSecondary)
-                TitleBlock(f.name, if (f.size >= 0) Sizes.format(f.size) else null)
-                TertiaryButton("Remove", { files.remove(f.uri) })
-            }
-        }
-        if (files.isNotEmpty()) {
-            Text("${files.size} file${if (files.size == 1) "" else "s"} · ${Sizes.format(described.sumOf { it.size.coerceAtLeast(0) })}", style = MaterialTheme.typography.titleSmall)
-            PrimaryButton("Send", { context.startSafely(shareFilesIntent(files.toList(), described.map { it.mime }), host) }, Modifier.fillMaxWidth())
-        }
-        InfoBanner("Quick Share works between nearby Android phones and many Windows PCs, over Bluetooth and Wi-Fi Direct with no internet needed. Both phones need it turned on. Some phones call it Nearby Share.", tone = BannerTone.Info)
-    }
-}
-
 /** ACTION_SEND(_MULTIPLE) with read access passed on, so the receiving app (Quick Share, Bluetooth…) can read the files. */
 internal fun shareFilesIntent(uris: List<Uri>, mimes: List<String>): Intent {
     val mime = mimes.distinct().let { m ->

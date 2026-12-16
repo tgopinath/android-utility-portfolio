@@ -19,6 +19,8 @@ import androidx.compose.material.icons.outlined.Image
 import androidx.compose.material.icons.outlined.Draw
 import androidx.compose.material.icons.outlined.CleaningServices
 import androidx.compose.material.icons.outlined.NearMe
+import androidx.compose.material.icons.outlined.EditNote
+import androidx.compose.material.icons.outlined.Description
 import androidx.compose.runtime.Composable
 import com.yourstudio.shared.commonui.ToolContentProvider
 import com.yourstudio.shared.commonui.ToolHost
@@ -40,7 +42,11 @@ object FileMasterTools {
         ToolDefinition("pdftoimage", "PDF to Image", "Save PDF pages as PNG or JPEG", Pdf, Icons.Outlined.Image,
             keywords = listOf("pdf to jpg", "pdf to png", "pdf to image", "convert pdf")),
         ToolDefinition("signpdf", "Sign PDF", "Draw your signature and place it on a page", Pdf, Icons.Outlined.Draw,
-            keywords = listOf("sign", "signature", "sign pdf", "e-sign", "autograph", "fill form", "annotate")),
+            keywords = listOf("sign", "signature", "sign pdf", "e-sign", "autograph", "fill form")),
+        ToolDefinition("annotatepdf", "Annotate PDF", "Draw, highlight and add text notes on pages", Pdf, Icons.Outlined.EditNote,
+            keywords = listOf("annotate", "highlight", "markup", "draw on pdf", "write on pdf", "comment", "notes", "pen")),
+        ToolDefinition("officetopdf", "Office to PDF", "Convert Word, Excel and PowerPoint files to PDF", Pdf, Icons.Outlined.Description,
+            keywords = listOf("word to pdf", "docx to pdf", "excel to pdf", "xlsx to pdf", "ppt to pdf", "pptx to pdf", "powerpoint", "convert to pdf", "office", "document")),
         ToolDefinition("compress", "Image Compressor", "Make photos smaller to send or upload", Images, Icons.Outlined.Compress,
             keywords = listOf("compress", "reduce size", "kb", "shrink photo", "image size", "optimize")),
         ToolDefinition("resize", "Image Resizer", "Change width and height, one or many images", Images, Icons.Outlined.PhotoSizeSelectLarge,
@@ -53,7 +59,7 @@ object FileMasterTools {
             keywords = listOf("duplicate", "same files", "free space", "clean up", "copies")),
         ToolDefinition("junk", "Junk Cleaner", "Find temporary, large and old files to remove", Files, Icons.Outlined.CleaningServices,
             keywords = listOf("junk", "clean", "cleaner", "cache", "free space", "temp", "large files", "old files", "storage full", "apk")),
-        ToolDefinition("sharefiles", "Share Files Nearby", "Send files offline with Quick Share or Bluetooth", Files, Icons.Outlined.NearMe,
+        ToolDefinition("sharefiles", "Share Files Nearby", "Send files phone to phone with no internet", Files, Icons.Outlined.NearMe,
             keywords = listOf("share", "send", "nearby share", "quick share", "bluetooth", "offline", "transfer", "shareit", "xender")),
         ToolDefinition("zip", "ZIP Extractor", "Open and extract ZIP files, with passwords", Files, Icons.Outlined.Archive,
             keywords = listOf("zip", "unzip", "extract", "archive", "compressed")),
@@ -86,6 +92,8 @@ object FileMasterContent : ToolContentProvider {
             "duplicates" -> DuplicatesScreen(host)
             "zip" -> ZipScreen(host)
             "signpdf" -> SignPdfScreen(host)
+            "annotatepdf" -> AnnotatePdfScreen(host)
+            "officetopdf" -> OfficeToPdfScreen(host)
             "junk" -> JunkCleanerScreen(host)
             "sharefiles" -> ShareFilesScreen(host)
             "tts" -> TtsScreen(host)

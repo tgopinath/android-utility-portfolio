@@ -245,12 +245,14 @@ class EngineTest {
     // ---------------------------------------------------------------- app
 
     @Test fun catalogueAndSearch() {
-        assertEquals(18, FileMasterTools.all.map { it.id }.toSet().size)
+        assertEquals(20, FileMasterTools.all.map { it.id }.toSet().size)
         assertEquals("pdftools", ToolSearch.search(FileMasterTools.all, "merge pdf").first().id)
         assertEquals("phototopdf", ToolSearch.search(FileMasterTools.all, "jpg to pdf").first().id)
         assertEquals("ocr", ToolSearch.search(FileMasterTools.all, "image to text").first().id)
         assertEquals("zip", ToolSearch.search(FileMasterTools.all, "unzip").first().id)
         assertEquals("stt", ToolSearch.search(FileMasterTools.all, "dictation").first().id)
+        assertEquals("officetopdf", ToolSearch.search(FileMasterTools.all, "word to pdf").first().id)
+        assertEquals("annotatepdf", ToolSearch.search(FileMasterTools.all, "highlight").first().id)
     }
 
     @Test fun eraserClearsSavedTextsAndCachedResults() = runBlocking {

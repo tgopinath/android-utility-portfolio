@@ -47,6 +47,7 @@ dependencies {
     implementation(libs.androidx.datastore.preferences)
     implementation(libs.kotlinx.coroutines.play.services)
     implementation(libs.pdfbox.android)
+    implementation(libs.play.services.nearby)
     implementation(libs.zip4j)
     implementation(libs.androidx.exifinterface)
     implementation(libs.androidx.documentfile)

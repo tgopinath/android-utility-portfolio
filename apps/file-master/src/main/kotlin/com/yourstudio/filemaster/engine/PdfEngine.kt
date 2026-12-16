@@ -173,6 +173,46 @@ object PdfEngine {
         }
     }
 
+    /**
+     * Adds annotations to page [index]: pen and highlighter strokes as vector lines (the highlighter
+     * see-through, so text under it stays readable and selectable) and text notes as images. Points
+     * and boxes are fractions of the page as displayed, y down, as on the preview.
+     */
+    fun annotate(file: File, index: Int, ink: List<com.yourstudio.filemaster.domain.InkStroke>, notes: List<Pair<Bitmap, com.yourstudio.filemaster.domain.StampBox>>, out: File) {
+        open(file, null).use { d ->
+            require(index in 0 until d.numberOfPages) { "That page doesn't exist" }
+            require(ink.isNotEmpty() || notes.isNotEmpty()) { "Draw or add a note first" }
+            val page = d.getPage(index)
+            val crop = page.cropBox ?: page.mediaBox
+            val sp = com.yourstudio.filemaster.domain.SignaturePlacement
+            val (dw, dh) = sp.displaySize(page.rotation, crop.width, crop.height)
+            val m = sp.matrix(page.rotation, crop.lowerLeftX, crop.lowerLeftY, crop.width, crop.height)
+            PDPageContentStream(d, page, PDPageContentStream.AppendMode.APPEND, true, true).use { cs ->
+                cs.saveGraphicsState()
+                cs.transform(com.tom_roush.pdfbox.util.Matrix(m[0], m[1], m[2], m[3], m[4], m[5]))
+                cs.setLineCapStyle(1); cs.setLineJoinStyle(1)
+                for (s in ink.filter { it.points.isNotEmpty() }) {
+                    cs.saveGraphicsState()
+                    if (s.highlighter) cs.setGraphicsStateParameters(com.tom_roush.pdfbox.pdmodel.graphics.state.PDExtendedGraphicsState().apply { strokingAlphaConstant = 0.35f })
+                    cs.setStrokingColor(Color.red(s.argb) / 255f, Color.green(s.argb) / 255f, Color.blue(s.argb) / 255f)
+                    cs.setLineWidth(s.width * dw)
+                    val pts = s.points
+                    cs.moveTo(pts[0].first * dw, dh - pts[0].second * dh)
+                    if (pts.size == 1) cs.lineTo(pts[0].first * dw + 0.1f, dh - pts[0].second * dh)
+                    pts.drop(1).forEach { (x, y) -> cs.lineTo(x * dw, dh - y * dh) }
+                    cs.stroke()
+                    cs.restoreGraphicsState()
+                }
+                for ((bmp, box) in notes) {
+                    val r = sp.displayRect(box, dw, dh)
+                    cs.drawImage(com.tom_roush.pdfbox.pdmodel.graphics.image.LosslessFactory.createFromImage(d, bmp), r[0], r[1], r[2], r[3])
+                }
+                cs.restoreGraphicsState()
+            }
+            d.save(out)
+        }
+    }
+
     // ---------------------------------------------------------------- rendering (Android PdfRenderer)
 
     /** Opens [file] with Android's renderer. It can't open password-protected PDFs. */

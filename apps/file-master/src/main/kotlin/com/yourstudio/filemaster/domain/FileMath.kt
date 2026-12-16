@@ -440,6 +440,9 @@ object BarcodeMath {
 /** Where the signature goes, as fractions of the page as displayed: left, top and width (0..1); height follows the image. */
 data class StampBox(val left: Float, val top: Float, val width: Float, val height: Float)
 
+/** A pen or highlighter line on a page: points as fractions of the displayed page (y down); width as a fraction of its width. */
+data class InkStroke(val points: List<Pair<Float, Float>>, val argb: Int, val width: Float, val highlighter: Boolean = false)
+
 object SignaturePlacement {
     /**
      * PDF transform (a, b, c, d, e, f) from "display space" (origin at the bottom-left of the page as
