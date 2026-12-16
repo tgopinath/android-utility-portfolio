@@ -17,6 +17,8 @@ import com.yourstudio.shared.commonui.ToolHost
 import com.yourstudio.shared.core.tool.ToolDefinition
 import com.yourstudio.shared.core.tool.ToolSearch
 import com.yourstudio.shared.designsystem.theme.PortfolioTheme
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.setValue
 import org.junit.Assert.assertEquals
 import org.junit.Rule
 import org.junit.Test
@@ -37,7 +39,34 @@ class MoreToolsUiTest {
     @get:Rule val compose = createComposeRule()
     private fun tool(id: String) = CalculatorHubTools.all.first { it.id == id }
 
-    @Test fun catalogueHasAllThirtyFourTools() = assertEquals(34, CalculatorHubTools.all.map { it.id }.toSet().size)
+    @Test fun catalogueHasAllFiftyTwoTools() = assertEquals(52, CalculatorHubTools.all.map { it.id }.toSet().size)
+
+    @Test fun everyNewToolHasAScreen() {
+        val ids = listOf("ppf", "swp", "stepup", "loanamount", "breakeven", "unitprice", "bodyfat", "idealweight", "pace",
+            "fraction", "ratio", "prime", "area", "volume", "pythagoras", "ohm", "download", "paint")
+        var current by androidx.compose.runtime.mutableStateOf(ids.first())
+        compose.setContent { PortfolioTheme { val t = tool(current); com.yourstudio.calculatorhub.tools.CalculatorHubContent.Content(t.id, Host(t)) } }
+        ids.forEach { id ->
+            current = id
+            compose.waitForIdle()
+            compose.onNodeWithText(tool(id).description).assertExists()
+        }
+    }
+
+    @Test fun ppfFormRestores() {
+        compose.setContent { PortfolioTheme { com.yourstudio.calculatorhub.tools.PpfScreen(Host(tool("ppf"), """{"yearly":"150000","rate":"7.1","years":"15"}""")) } }
+        compose.onNodeWithText("₹40,68,209").assertExists()
+    }
+
+    @Test fun fractionFormCalculates() {
+        compose.setContent { PortfolioTheme { com.yourstudio.calculatorhub.tools.FractionScreen(Host(tool("fraction"), """{"op":"+","a":"1/2","b":"1/3"}""")) } }
+        compose.onNodeWithText("1 1/2").assertDoesNotExist(); compose.onNodeWithText("0.83333333").assertExists()
+    }
+
+    @Test fun pythagorasNeedsTwoSides() {
+        compose.setContent { PortfolioTheme { com.yourstudio.calculatorhub.tools.PythagorasScreen(Host(tool("pythagoras"), """{"a":"3","b":"4","c":""}""")) } }
+        compose.onNodeWithText("3 · 4 · 5").assertExists()
+    }
 
     @Test fun searchAliases() {
         assertEquals("emi", ToolSearch.search(CalculatorHubTools.all, "loan").first().id)
@@ -48,6 +77,9 @@ class MoreToolsUiTest {
         assertEquals("scientific", ToolSearch.search(CalculatorHubTools.all, "sin").first().id)
         assertEquals("sip", ToolSearch.search(CalculatorHubTools.all, "mutual fund").first().id)
         assertEquals("fd", ToolSearch.search(CalculatorHubTools.all, "fixed deposit").first().id)
+        assertEquals("ppf", ToolSearch.search(CalculatorHubTools.all, "provident").first().id)
+        assertEquals("ohm", ToolSearch.search(CalculatorHubTools.all, "resistance").first().id)
+        assertEquals("pace", ToolSearch.search(CalculatorHubTools.all, "marathon").first().id)
     }
 
     @Test fun scientificKeypadEvaluates() {

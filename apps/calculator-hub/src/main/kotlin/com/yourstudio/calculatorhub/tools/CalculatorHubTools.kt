@@ -34,6 +34,20 @@ import androidx.compose.material.icons.outlined.Tag
 import androidx.compose.material.icons.outlined.Superscript
 import androidx.compose.material.icons.outlined.Speed
 import androidx.compose.material.icons.outlined.School
+import androidx.compose.material.icons.outlined.RequestQuote
+import androidx.compose.material.icons.outlined.Balance
+import androidx.compose.material.icons.outlined.ShoppingCart
+import androidx.compose.material.icons.outlined.Accessibility
+import androidx.compose.material.icons.outlined.Scale
+import androidx.compose.material.icons.outlined.DirectionsRun
+import androidx.compose.material.icons.outlined.CompareArrows
+import androidx.compose.material.icons.outlined.Pin
+import androidx.compose.material.icons.outlined.SquareFoot
+import androidx.compose.material.icons.outlined.ViewInAr
+import androidx.compose.material.icons.outlined.ChangeHistory
+import androidx.compose.material.icons.outlined.ElectricalServices
+import androidx.compose.material.icons.outlined.Download
+import androidx.compose.material.icons.outlined.FormatPaint
 import androidx.compose.runtime.Composable
 import com.yourstudio.shared.commonui.ToolContentProvider
 import com.yourstudio.shared.commonui.ToolHost
@@ -41,7 +55,7 @@ import com.yourstudio.shared.core.tool.ToolCategory
 import com.yourstudio.shared.core.tool.ToolDefinition
 
 /**
- * Calculator Hub catalogue: the 15 tools from the spec plus 19 added later (34 in all).
+ * Calculator Hub catalogue: the 15 tools from the spec plus 37 added later (52 in all).
  */
 object CalculatorHubTools {
     val LOGO = Icons.Outlined.Calculate
@@ -124,6 +138,42 @@ object CalculatorHubTools {
             keywords = listOf("speed", "distance", "time", "km/h", "travel", "velocity")),
         ToolDefinition("cgpa", "CGPA to Percentage", "Convert CGPA to percentage and back", Everyday, Icons.Outlined.School,
             keywords = listOf("cgpa", "gpa", "percentage", "cbse", "marks", "grade")),
+        ToolDefinition("ppf", "PPF Calculator", "Public Provident Fund maturity over 15 years or more", Invest, Icons.Outlined.Savings,
+            keywords = listOf("ppf", "public provident fund", "tax saving", "80c", "post office")),
+        ToolDefinition("swp", "SWP Calculator", "How long monthly withdrawals from an investment last", Invest, Icons.Outlined.Payments,
+            keywords = listOf("swp", "systematic withdrawal", "monthly income", "pension", "retirement")),
+        ToolDefinition("stepup", "Step-up SIP Calculator", "SIP that grows by a set percent every year", Invest, Icons.Outlined.TrendingUp,
+            keywords = listOf("step up", "top up", "increasing sip", "sip")),
+        ToolDefinition("loanamount", "Borrowing Power from EMI", "How big a loan an EMI you can afford will cover", Money, Icons.Outlined.RequestQuote,
+            keywords = listOf("eligibility", "affordability", "how much can i borrow", "borrow")),
+        ToolDefinition("breakeven", "Break-even Calculator", "Units and sales needed to cover your costs", Money, Icons.Outlined.Balance,
+            keywords = listOf("break even", "breakeven", "fixed cost", "variable cost", "contribution", "business")),
+        ToolDefinition("unitprice", "Unit Price Compare", "Which pack is cheaper per gram, ml or piece", Everyday, Icons.Outlined.ShoppingCart,
+            keywords = listOf("unit price", "price per kg", "compare", "cheaper", "value", "grocery", "shopping")),
+        ToolDefinition("bodyfat", "Body Fat Calculator", "Body fat percent from tape measurements", Health, Icons.Outlined.Accessibility,
+            keywords = listOf("body fat", "fat percentage", "navy method", "waist", "fitness")),
+        ToolDefinition("idealweight", "Ideal Weight Calculator", "Healthy weight range for your height", Health, Icons.Outlined.Scale,
+            keywords = listOf("ideal weight", "healthy weight", "target weight", "devine", "height")),
+        ToolDefinition("pace", "Running Pace Calculator", "Pace per km and mile, and speed, from distance and time", Health, Icons.Outlined.DirectionsRun,
+            keywords = listOf("pace", "running", "marathon", "5k", "10k", "jogging", "min per km")),
+        ToolDefinition("fraction", "Fraction Calculator", "Add, subtract, multiply and divide fractions", Maths, Icons.Outlined.Calculate,
+            keywords = listOf("fraction", "numerator", "denominator", "mixed number", "simplify")),
+        ToolDefinition("ratio", "Ratio & Proportion", "Solve a : b = c : x, or simplify a ratio", Maths, Icons.Outlined.CompareArrows,
+            keywords = listOf("ratio", "proportion", "rule of three", "scale", "simplify")),
+        ToolDefinition("prime", "Prime Checker & Factors", "Is it prime? Its prime factors and divisors", Maths, Icons.Outlined.Pin,
+            keywords = listOf("prime", "factor", "factorisation", "factorization", "divisors", "composite")),
+        ToolDefinition("area", "Area & Perimeter", "Square, rectangle, circle, triangle, trapezium and ellipse", Maths, Icons.Outlined.SquareFoot,
+            keywords = listOf("area", "perimeter", "circumference", "circle", "triangle", "square feet", "plot")),
+        ToolDefinition("volume", "Volume & Surface Area", "Cube, cuboid, cylinder, sphere and cone", Maths, Icons.Outlined.ViewInAr,
+            keywords = listOf("volume", "surface area", "cylinder", "sphere", "cone", "cube", "capacity")),
+        ToolDefinition("pythagoras", "Right Triangle Solver", "Missing side and angles with Pythagoras", Maths, Icons.Outlined.ChangeHistory,
+            keywords = listOf("pythagoras", "hypotenuse", "right angle", "triangle", "trigonometry")),
+        ToolDefinition("ohm", "Ohm's Law Calculator", "Voltage, current, resistance and power", Maths, Icons.Outlined.ElectricalServices,
+            keywords = listOf("ohm", "voltage", "current", "resistance", "watts", "power", "electrical")),
+        ToolDefinition("download", "Download Time Calculator", "How long a file takes at your internet speed", Everyday, Icons.Outlined.Download,
+            keywords = listOf("download", "internet speed", "mbps", "file size", "bandwidth", "gb")),
+        ToolDefinition("paint", "Paint Calculator", "Litres and tins of paint for a room's walls", Everyday, Icons.Outlined.FormatPaint,
+            keywords = listOf("paint", "wall", "litres", "coats", "room", "home improvement")),
     )
 }
 
@@ -165,6 +215,24 @@ object CalculatorHubContent : ToolContentProvider {
             "bmr" -> BmrScreen(host)
             "speed" -> SpeedScreen(host)
             "cgpa" -> CgpaScreen(host)
+            "ppf" -> PpfScreen(host)
+            "swp" -> SwpScreen(host)
+            "stepup" -> StepUpSipScreen(host)
+            "loanamount" -> LoanAmountScreen(host)
+            "breakeven" -> BreakEvenScreen(host)
+            "unitprice" -> UnitPriceScreen(host)
+            "bodyfat" -> BodyFatScreen(host)
+            "idealweight" -> IdealWeightScreen(host)
+            "pace" -> PaceScreen(host)
+            "fraction" -> FractionScreen(host)
+            "ratio" -> RatioScreen(host)
+            "prime" -> PrimeScreen(host)
+            "area" -> AreaScreen(host)
+            "volume" -> VolumeScreen(host)
+            "pythagoras" -> PythagorasScreen(host)
+            "ohm" -> OhmScreen(host)
+            "download" -> DownloadTimeScreen(host)
+            "paint" -> PaintScreen(host)
         }
     }
 }
