@@ -19,7 +19,7 @@ Updated 2026-12-15. "Done" means: screen, validation, correct results, copy/shar
 | 13 | 01 Calculator Hub | BMI Calculator | Done | Engine test | Measurement history (Room); WHO adult cut-offs + disclaimer |
 | 14 | 01 Calculator Hub | Tip Calculator | Done | 3 tests |  |
 | 15 | 01 Calculator Hub | Salary Calculator | Done | Engine + UI test | PF, PT, optional new-regime tax (FY 2025-26 slabs, no surcharge) |
-| 16 | 02 Life Organizer | Quick Notes | Done | Markup + save tests | Light markup (bold/italic/strike/heading/list/tasks), autosave, pin, archive, categories, search. Encrypted backup file (AES-256-GCM, PBKDF2 password) to save and restore; no cloud sync (no backend) |
+| 16 | 02 Life Organizer | Quick Notes | Done | Markup + save tests | Light markup (bold/italic/strike/heading/list/tasks), autosave, pin, archive, categories, search. Encrypted backup file (AES-256-GCM, PBKDF2 password) to save and restore. End-to-end encrypted cloud sync since 2026-12-16 (see below) |
 | 17 | 02 Life Organizer | Sticky Notes | Done | — | 6 colours, pin; Glance home-screen widget (pinned first) |
 | 18 | 02 Life Organizer | Daily To-Do | Done | — | Priority, due date, category; Today/Upcoming/Overdue/Completed filters |
 | 19 | 02 Life Organizer | Habit Tracker | Done | Streak + DB tests | Week row, month calendar, current/longest streak, %, history |
@@ -94,7 +94,7 @@ Updated 2026-12-15. "Done" means: screen, validation, correct results, copy/shar
 | 88 | 06 File Master | Case Converter | Done | Case 1 + UI 1 tests | Upper, lower, title, sentence, toggle + camel/snake/kebab/constant; locale-aware; counts |
 | 89 | 06 File Master | Barcode Generator | Done | Validation 1 + scan-back 1 tests | 13 formats with check-digit completion; every format is decoded back by ZXing in tests; quiet zone added for Data Matrix/Aztec; PNG export/share |
 | 90 | 06 File Master | Metadata Viewer | Done | — | Name, size, type, dates; image EXIF and GPS warning with "copy without location"; PDF and audio/video details. Read on device only |
-| 91 | 07 Home & Daily Assistant | Water Intake Reminder | Done | Math 1 + gate 1 tests | Goal (or worked out from weight, exercise and heat: 35 ml/kg + 500 ml per 30 min + 500 ml), quick-add sizes, today log, 7-day chart, streak; reminders between chosen hours, stop once goal reached. No Health Connect/Fit sync. Not medical advice |
+| 91 | 07 Home & Daily Assistant | Water Intake Reminder | Done | Math 1 + gate 1 tests | Goal (or worked out from weight, exercise and heat: 35 ml/kg + 500 ml per 30 min + 500 ml), quick-add sizes, today log, 7-day chart, streak; reminders between chosen hours, stop once goal reached. Optional Health Connect hydration write (2026-12-16). Not medical advice |
 | 92 | 07 Home & Daily Assistant | Medicine Reminder | Done | Math 2 + gate/DB 3 tests | User-typed dose only (never suggests one). Taken/Skipped/Missed (60 min grace), notification "Done" marks taken, 30-day adherence, 14-day history |
 | 93 | 07 Home & Daily Assistant | Cooking Measurement Converter | Done | Math 3 + UI 1 tests | US/metric cups and spoons; weight↔volume only with a chosen ingredient density (approximate, labelled); °C/°F/gas mark |
 | 94 | 07 Home & Daily Assistant | Recipe Quantity Calculator | Done | Math 1 + DB 1 tests | Saved recipes, free-text units, kitchen fractions, whole-item rounding note, copy/share |
@@ -135,8 +135,21 @@ Updated 2026-12-15. "Done" means: screen, validation, correct results, copy/shar
 | — | 04 Time Tools | Quick timer widget | Done | Builds; device-only | 1/5/10/15 min one-tap timers (real Multi Timer timers, exact alarms); shows running ones |
 | 122 | 06 File Master | Sign PDF | Done | Stamp engine test (real PDF) + placement maths | Draw (black/blue), drag and size on a PdfRenderer preview, stamped with PdfBox so original pages and text are kept; works on rotated pages. Visual signature, not a certificate |
 | 123 | 06 File Master | Junk Cleaner | Done | Rules test | Folders picked with the system picker (SAF, no storage permission). Temp, logs/thumbnails, APKs, empty, large, old. Nothing pre-ticked; confirm before delete. Clears its own cache; links to Storage settings for other apps (Android doesn't allow apps to clear them) |
-| 124 | 06 File Master | Share Files Nearby | Done | Builds; device-only | Picks files and opens the share sheet with read access passed on, for Quick Share / Nearby Share or Bluetooth. No own transfer protocol |
+| 124 | 06 File Master | Share Files Nearby | Done | Builds; device-only | Picks files and opens the share sheet with read access passed on, for Quick Share / Nearby Share or Bluetooth. Replaced 2026-12-16 by a real Nearby Connections transfer (below) |
 
-**Done: 109 tools** (85 original + 24 added). Money Tools (15 tools) skipped for now.
+
+## Added 2026-12-16
+
+| # | App | Tool | Status | Tests | Notes |
+|---|---|---|---|---|---|
+| 125–142 | 01 Calculator Hub | PPF, SWP, Step-up SIP, Borrowing Power from EMI, Break-even, Unit Price Compare, Body Fat (US Navy), Ideal Weight, Running Pace, Fraction, Ratio & Proportion, Prime & Factors, Area & Perimeter, Volume & Surface Area, Right Triangle, Ohm's Law, Download Time, Paint | Done | 16 formula tests (published or hand-worked values) + UI render test for all 18 | Calculator Hub now 52 tools |
+| 143 | 05 Phone Toolkit | Camera Measure | Done | Maths tests; AR and sensors device-only | ARCore (optional): points on planes/feature/depth points as anchors, live distance, segment and total length, area and perimeter. Fallback without AR: camera crosshair + gravity sensor height and distance |
+| 144 | 06 File Master | Office to PDF | Done | Parser tests for .docx/.xlsx/.pptx + pagination tests | On-device OOXML reader + Android PdfDocument layout; real text in every script. Simplified fonts, no charts/shapes, no legacy binary formats |
+| 145 | 06 File Master | Annotate PDF | Done | Engine test on a real PDF | Pen, highlighter (see-through ExtGState), text notes; vector ink, page text kept |
+| — | 06 File Master | Share Files Nearby (rebuilt) | Done | Manifest + permission tests; transfer device-only | Nearby Connections P2P_POINT_TO_POINT, matching code on both phones, file names sanitised, per-file progress |
+| — | 02 Life Organizer | Notes cloud sync | Done | Crypto, merge and two-phone repository tests; rules tested on the emulator | Random 130-bit sync code, AES-256-GCM per note, newest edit wins, tombstones. Firebase RTDB REST; `firebase/notes-sync.rules.json` not deployed yet |
+| — | 07 Home & Daily | Health Connect hydration | Done | Record mapping test; device-only | Write-only WRITE_HYDRATION, clientRecordId per drink so removals sync |
+
+**Done: 131 tools** (85 original + 46 added). Money Tools (15 tools) skipped for now.
 
 "Device-only" tools are built and compile and lint cleanly, but their hardware behaviour (camera, flash, sensors, Android usage records) can only be confirmed on a real phone — none of Phone Toolkit, Home & Daily Assistant or File Master has been run on a device yet (notifications, exact alarms, location, camera handoff, speech services, ML Kit downloads and folder access need a real phone).

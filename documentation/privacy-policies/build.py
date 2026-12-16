@@ -8,7 +8,7 @@ Usage:  python3 build.py "<publisher name>" "<contact email>"
 """
 import html, os, sys
 
-UPDATED = "9 December 2026"
+UPDATED = "16 December 2026"
 
 COMMON_OFF_DEVICE = [
     ("No advertising", "The app shows no ads and contains no advertising SDK. It does not use your device's advertising ID."),
@@ -24,6 +24,7 @@ APPS = {
         ("Microphone", "only while you record a voice note. Recordings stay on your device."),
     ], extra=[
         ("Scanning", "Document and QR-code scanning use Google Play services' on-device scanners. Images are processed on your phone and not uploaded by the app."),
+        ("Notes sync (optional)", "If you turn on notes sync, each Quick Note is encrypted on your phone with a key made from your sync code and stored in Google Firebase Realtime Database. The server only holds encrypted notes under an id derived from the code; it can't read them. Turn sync off at any time; delete all data also forgets the code on this phone."),
     ]),
     "time-tools": dict(name="Time Tools", permissions=[
         ("Notifications and full-screen alerts", "so alarms and timers can ring, including over the lock screen."),
@@ -33,20 +34,23 @@ APPS = {
     "phone-toolkit": dict(name="Phone Toolkit", permissions=[
         ("Usage access", "granted by you in system settings, to show screen time and data usage. This information is read on your device and never stored elsewhere or sent anywhere."),
         ("Location and nearby Wi-Fi devices", "to list Wi-Fi networks and show the connected network's name. Your location is not stored or sent."),
-        ("Camera", "for the magnifier and colour picker, live only. Nothing is recorded or saved unless you save it."),
+        ("Camera", "for the magnifier, colour picker and Camera Measure, live only. Nothing is recorded or saved unless you save it. Camera Measure uses Google Play Services for AR on phones that support it, which processes the camera image on the device."),
         ("Microphone", "for the sound meter, live only. Nothing is recorded."),
     ], extra=[
         ("Speed test", "The internet speed test downloads and uploads test data with speed.cloudflare.com. Cloudflare sees your IP address, as with any website. No personal information is sent."),
     ]),
     "file-master": dict(name="File Master", permissions=[
         ("Microphone", "only while you use Speech to Text. Speech is turned into text by your device's speech service; the app does not keep the audio."),
+        ("Nearby devices (Bluetooth, Wi-Fi, and location on Android 12 and older)", "only on Share Files Nearby, to find the other phone and send files to it directly. Your location is not stored or sent."),
     ], extra=[
+        ("Sharing nearby", "Files sent with Share Files Nearby go straight to the phone you choose over Bluetooth and Wi-Fi, through Google Play services Nearby Connections, not through the internet or any server."),
         ("Your files", "Files are opened through Android's file picker, processed on your phone and saved where you choose. The app never uploads them. Text recognition (OCR) runs on your device with Google ML Kit."),
     ]),
     "home-assistant": dict(name="Home & Daily", permissions=[
         ("Notifications", "to show water, medicine, plant and other reminders you set."),
         ("Location", "only when you tap the button in Parking Reminder, to save where you parked. The location is kept on your phone and never sent."),
         ("Exact alarms", "so laundry and other timers go off on time."),
+        ("Health Connect (optional)", "write access to hydration only, if you turn on saving drinks to Health Connect in Water Intake. The app never reads your health data."),
     ], extra=[
         ("Medicine reminders", "Medicine reminders only remind you of what you enter. They are not medical advice."),
     ]),
