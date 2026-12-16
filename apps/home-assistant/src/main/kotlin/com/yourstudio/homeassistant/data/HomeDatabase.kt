@@ -170,6 +170,7 @@ interface HomeDao {
     @Insert suspend fun addWater(e: WaterLogEntity): Long
     @Query("DELETE FROM water_logs WHERE id = :id") suspend fun deleteWater(id: Long)
     @Query("SELECT * FROM water_logs WHERE date = :date ORDER BY at DESC") fun waterOn(date: String): Flow<List<WaterLogEntity>>
+    @Query("SELECT * FROM water_logs WHERE date = :date") suspend fun waterLogsOn(date: String): List<WaterLogEntity>
     @Query("SELECT COALESCE(SUM(ml), 0) FROM water_logs WHERE date = :date") suspend fun waterTotal(date: String): Int
     @Query("SELECT date, SUM(ml) AS total FROM water_logs WHERE date >= :from GROUP BY date") fun waterTotals(from: String): Flow<List<DayTotal>>
 

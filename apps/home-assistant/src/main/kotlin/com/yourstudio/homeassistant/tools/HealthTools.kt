@@ -99,8 +99,23 @@ class WaterViewModel @Inject constructor(
     private val db: HomeDatabase,
     private val store: WaterSettingsStore,
     private val gate: HomeReminderGate,
+    val health: com.yourstudio.homeassistant.data.HealthConnectWater,
 ) : ViewModel() {
     private val today = LocalDate.now()
+
+    /** Health Connect switch: on only when the user turned it on and access is still granted. */
+    val healthOn = kotlinx.coroutines.flow.MutableStateFlow(false)
+    val healthMessage = kotlinx.coroutines.flow.MutableStateFlow<String?>(null)
+    fun refreshHealth() = viewModelScope.launch { healthOn.value = health.enabled && runCatching { health.hasPermission() }.getOrDefault(false) }
+
+    /** Called with the permissions the user granted; turns saving on and sends today's drinks so far. */
+    fun onHealthPermission(granted: Set<String>) = viewModelScope.launch {
+        if (!granted.containsAll(health.permissions)) { healthMessage.value = "Health Connect access wasn't given, so drinks stay in this app only."; return@launch }
+        health.enabled = true; healthOn.value = true
+        val sent = runCatching { health.write(db.dao().waterLogsOn(LocalDate.now().toString())) }
+        healthMessage.value = sent.fold({ "Saving drinks to Health Connect." + if (it > 0) " Today's $it drink${if (it == 1) "" else "s"} sent." else "" }, { "Couldn't reach Health Connect: ${it.message}" })
+    }
+    fun turnOffHealth() { health.enabled = false; healthOn.value = false; healthMessage.value = "Stopped saving to Health Connect. Drinks already there stay until you remove them in Health Connect." }
     val settings = store.settings.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), null)
     val todayLogs = db.dao().waterOn(today.toString()).stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), emptyList())
     val totals = db.dao().waterTotals(today.minusDays(59).toString())
@@ -108,10 +123,36 @@ class WaterViewModel @Inject constructor(
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), emptyMap())
 
     fun add(ml: Int) = viewModelScope.launch {
-        if (ml in 1..5000) db.dao().addWater(WaterLogEntity(at = System.currentTimeMillis(), date = LocalDate.now().toString(), ml = ml))
+        if (ml !in 1..5000) return@launch
+        val log = WaterLogEntity(at = System.currentTimeMillis(), date = LocalDate.now().toString(), ml = ml)
+        val id = db.dao().addWater(log)
+        runCatching { health.write(listOf(log.copy(id = id))) }.onFailure { healthMessage.value = "Saved here, but Health Connect didn't take it: ${it.message}" }
     }
-    fun delete(id: Long) = viewModelScope.launch { db.dao().deleteWater(id) }
+    fun delete(id: Long) = viewModelScope.launch { db.dao().deleteWater(id); runCatching { health.delete(id) } }
     fun save(s: WaterSettings) = viewModelScope.launch { store.save(s); gate.syncWater() }
+}
+
+@Composable
+private fun HealthConnectCard(vm: WaterViewModel) {
+    val on by vm.healthOn.collectAsStateWithLifecycle()
+    val message by vm.healthMessage.collectAsStateWithLifecycle()
+    val context = androidx.compose.ui.platform.LocalContext.current
+    val status = remember { vm.health.status() }
+    val ask = androidx.activity.compose.rememberLauncherForActivityResult(androidx.health.connect.client.PermissionController.createRequestPermissionResultContract()) { vm.onHealthPermission(it) }
+    androidx.compose.runtime.LaunchedEffect(Unit) { vm.refreshHealth() }
+    SectionTitle("Health Connect")
+    when (status) {
+        com.yourstudio.homeassistant.data.HealthConnectWater.Status.AVAILABLE ->
+            SwitchRow("Save drinks to Health Connect", on, { want -> if (want) ask.launch(vm.health.permissions) else vm.turnOffHealth() },
+                supporting = "So Google Fit, Samsung Health and other apps count the water you log here. Write only: the app never reads your health data.")
+        com.yourstudio.homeassistant.data.HealthConnectWater.Status.NEEDS_UPDATE -> {
+            Text("Health Connect needs installing or updating before drinks can be saved there.", style = MaterialTheme.typography.bodyMedium, color = Portfolio.colors.textSecondary)
+            SecondaryButton("Get Health Connect", { runCatching { context.startActivity(vm.health.installIntent()) } })
+        }
+        com.yourstudio.homeassistant.data.HealthConnectWater.Status.NOT_SUPPORTED ->
+            Text("Health Connect isn't available on this phone.", style = MaterialTheme.typography.bodyMedium, color = Portfolio.colors.textSecondary)
+    }
+    message?.let { Text(it, style = MaterialTheme.typography.bodySmall, color = Portfolio.colors.textSecondary) }
 }
 
 @OptIn(ExperimentalLayoutApi::class)
@@ -170,6 +211,8 @@ internal fun WaterScreen(host: ToolHost, vm: WaterViewModel = hiltViewModel(), p
         Text("Target ${WaterMath.formatMl(s.targetMl)} · " + if (s.remind) "reminders every ${s.everyMinutes / 60.0} h, ${formatTime(s.from, use24)}–${formatTime(s.to, use24)}".replace(".0 h", " h") else "reminders off",
             style = MaterialTheme.typography.bodyMedium, color = Portfolio.colors.textSecondary)
         if (s.remind) NotificationsOffCard("water reminders")
+
+        HealthConnectCard(vm)
     }
 
     if (custom) {

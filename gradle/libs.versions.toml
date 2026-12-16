@@ -36,6 +36,9 @@ mlkitTextRecognition = "19.0.2"
 mlkitTextRecognitionScripts = "16.0.2"
 glance = "1.2.0"
 camerax = "1.7.0"
+healthConnect = "1.1.0"
+playServicesNearby = "19.5.1"
+arcore = "1.58.0"
 junit = "4.13.2"
 androidxTestCore = "1.7.0"
 androidxTestRunner = "1.7.0"
@@ -107,6 +110,9 @@ glance-material3 = { module = "androidx.glance:glance-material3", version.ref = 
 camera-camera2 = { module = "androidx.camera:camera-camera2", version.ref = "camerax" }
 camera-lifecycle = { module = "androidx.camera:camera-lifecycle", version.ref = "camerax" }
 camera-view = { module = "androidx.camera:camera-view", version.ref = "camerax" }
+health-connect = { module = "androidx.health.connect:connect-client", version.ref = "healthConnect" }
+play-services-nearby = { module = "com.google.android.gms:play-services-nearby", version.ref = "playServicesNearby" }
+arcore = { module = "com.google.ar:core", version.ref = "arcore" }
 junit = { module = "junit:junit", version.ref = "junit" }
 androidx-test-core = { module = "androidx.test:core-ktx", version.ref = "androidxTestCore" }
 androidx-test-runner = { module = "androidx.test:runner", version.ref = "androidxTestRunner" }
