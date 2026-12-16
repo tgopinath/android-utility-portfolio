@@ -1,0 +1,21 @@
+{
+  "rules": {
+    "lifeOrganizer": {
+      "notesSync": {
+        "$space": {
+          ".read": "$space.length === 64 && $space.matches(/^[0-9a-f]+$/)",
+          "notes": {
+            "$note": {
+              ".write": "$space.length === 64 && $space.matches(/^[0-9a-f]+$/) && $note.length <= 64",
+              ".validate": "newData.hasChildren(['u', 'c']) && newData.child('u').isNumber() && newData.child('u').val() > 0 && newData.child('u').val() <= now + 86400000 && newData.child('c').isString() && newData.child('c').val().length <= 300000",
+              "u": { ".validate": true },
+              "c": { ".validate": true },
+              "$other": { ".validate": false }
+            }
+          },
+          "$other": { ".validate": false }
+        }
+      }
+    }
+  }
+}

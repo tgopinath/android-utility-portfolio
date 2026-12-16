@@ -81,7 +81,7 @@ class DataTest {
     }
 
     @Test fun emptyNewNoteIsNotSavedAndEditsUpdate() = runTest {
-        val vm = NotesViewModel(db, context)
+        val vm = NotesViewModel(db, context, com.yourstudio.lifeorganizer.data.NotesSyncRepository(db, tmp.newFolder(), MemoryRemote(), { 0L }))
         assertEquals(0L, vm.save(0, "  ", "", ""))
         val id = vm.save(0, "Groceries", "- milk", "Home")
         assertEquals(id, vm.save(id, "Groceries", "- milk\n- eggs", "Home"))

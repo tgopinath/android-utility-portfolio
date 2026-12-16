@@ -101,7 +101,31 @@ import javax.inject.Inject
 // ================================================================ Quick Notes
 
 @HiltViewModel
-class NotesViewModel @Inject constructor(private val db: LifeDatabase, @dagger.hilt.android.qualifiers.ApplicationContext private val appContext: Context) : ViewModel() {
+class NotesViewModel @Inject constructor(
+    private val db: LifeDatabase,
+    @dagger.hilt.android.qualifiers.ApplicationContext private val appContext: Context,
+    private val syncRepo: com.yourstudio.lifeorganizer.data.NotesSyncRepository,
+) : ViewModel() {
+    // ------------------------------------------------ cloud sync
+    val syncCode = MutableStateFlow(syncRepo.code())
+    val syncMessage = MutableStateFlow<String?>(null)
+    val syncBusy = MutableStateFlow(false)
+
+    /** Syncs now if sync is on. [quiet] keeps routine syncs from replacing the last message unless something changed or failed. */
+    fun sync(quiet: Boolean = false) {
+        if (syncRepo.code() == null || syncBusy.value) return
+        viewModelScope.launch {
+            syncBusy.value = true
+            runCatching { syncRepo.sync() }
+                .onSuccess { o -> if (!quiet || o.added + o.updated + o.removed + o.unreadable > 0) syncMessage.value = o.message() }
+                .onFailure { syncMessage.value = "Couldn't sync: ${if (it is java.io.IOException) "check your internet connection" else it.message ?: "unknown error"}. Your notes are safe on this phone." }
+            syncBusy.value = false
+        }
+    }
+
+    fun startSync(code: String) { syncRepo.enable(code); syncCode.value = code; sync() }
+    fun stopSync() { syncRepo.disable(); syncCode.value = null; syncMessage.value = "Sync is off. Notes stay on this phone; copies already in the cloud are left for your other phones." }
+
     /** Result of the last backup or restore, shown once as a message. */
     val backupMessage = MutableStateFlow<String?>(null)
     val backupBusy = MutableStateFlow(false)
@@ -169,16 +193,17 @@ class NotesViewModel @Inject constructor(private val db: LifeDatabase, @dagger.h
     }
 
     suspend fun get(id: Long) = db.notes().get(id)
-    fun setPinned(id: Long, pinned: Boolean) = viewModelScope.launch { db.notes().get(id)?.let { db.notes().update(it.copy(pinned = pinned)) } }
-    fun setArchived(id: Long, value: Boolean) = viewModelScope.launch { db.notes().get(id)?.let { db.notes().update(it.copy(archived = value, pinned = false)) } }
-    fun delete(id: Long) = viewModelScope.launch { db.notes().delete(id) }
+    fun setPinned(id: Long, pinned: Boolean) = viewModelScope.launch { db.notes().get(id)?.let { db.notes().update(it.copy(pinned = pinned, updatedAt = System.currentTimeMillis())) }; sync(quiet = true) }
+    fun setArchived(id: Long, value: Boolean) = viewModelScope.launch { db.notes().get(id)?.let { db.notes().update(it.copy(archived = value, pinned = false, updatedAt = System.currentTimeMillis())) }; sync(quiet = true) }
+    fun delete(id: Long) = viewModelScope.launch { db.notes().delete(id); sync(quiet = true) }
 }
 
 @Composable
 internal fun NotesScreen(host: ToolHost, vm: NotesViewModel = hiltViewModel()) {
     var editing by rememberSaveable { mutableStateOf<Long?>(null) } // 0 = new note
     val e = editing
-    if (e != null) { NoteEditor(e, vm, host, onClose = { editing = null }); return }
+    if (e != null) { NoteEditor(e, vm, host, onClose = { editing = null; vm.sync(quiet = true) }); return }
+    androidx.compose.runtime.LaunchedEffect(Unit) { vm.sync(quiet = true) }
 
     val notes by vm.notes.collectAsStateWithLifecycle()
     val query by vm.query.collectAsStateWithLifecycle()
@@ -202,6 +227,7 @@ internal fun NotesScreen(host: ToolHost, vm: NotesViewModel = hiltViewModel()) {
                     if (archived) "Archived notes are kept here, out of the way." else "Tap “New note” to write something down. Notes save as you type.",
                 )
             }
+            if (!archived) item(key = "sync-card") { NotesSyncCard(vm) }
             if (!archived) item(key = "backup-card") { NotesBackupCard(vm) }
             items(list.orEmpty(), key = { it.id }) { n ->
                 Surface(onClick = { editing = n.id }, shape = MaterialTheme.shapes.large, color = Portfolio.colors.surface,
@@ -366,6 +392,84 @@ internal fun StickyNotesScreen(host: ToolHost, vm: StickyViewModel = hiltViewMod
     @Suppress("UNUSED_EXPRESSION") host
 }
 
+// ---------------------------------------------------------------- cloud sync
+
+@Composable
+private fun NotesSyncCard(vm: NotesViewModel) {
+    val code by vm.syncCode.collectAsStateWithLifecycle()
+    val message by vm.syncMessage.collectAsStateWithLifecycle()
+    val busy by vm.syncBusy.collectAsStateWithLifecycle()
+    var dialog by rememberSaveable { mutableStateOf<String?>(null) } // "start" | "join" | "show" | "stop"
+    var typed by rememberSaveable { mutableStateOf("") }
+    var fresh by rememberSaveable { mutableStateOf("") }
+    val clipboard = androidx.compose.ui.platform.LocalClipboardManager.current
+    Surface(shape = MaterialTheme.shapes.large, color = Portfolio.colors.surfaceMuted, modifier = Modifier.fillMaxWidth()) {
+        Column(Modifier.padding(14.dp)) {
+            Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.fillMaxWidth()) {
+                Text(if (code == null) "Sync notes between phones" else "Cloud sync is on", style = MaterialTheme.typography.titleSmall, modifier = Modifier.weight(1f))
+                if (busy) androidx.compose.material3.CircularProgressIndicator(Modifier.size(18.dp), strokeWidth = 2.dp)
+            }
+            Text(
+                if (code == null) "Keep notes the same on all your phones. Notes are encrypted on the phone before upload; only phones with your sync code can read them. No account needed."
+                else "Notes sync when you open them and after each change. Use the same sync code on your other phones.",
+                style = MaterialTheme.typography.bodySmall, color = Portfolio.colors.textSecondary, modifier = Modifier.padding(vertical = 6.dp),
+            )
+            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                if (code == null) {
+                    com.yourstudio.shared.designsystem.component.SecondaryButton("Turn on", { fresh = com.yourstudio.lifeorganizer.domain.NotesSync.newCode(); dialog = "start" })
+                    com.yourstudio.shared.designsystem.component.SecondaryButton("I have a code", { typed = ""; dialog = "join" })
+                } else {
+                    com.yourstudio.shared.designsystem.component.SecondaryButton("Sync now", { vm.sync() }, enabled = !busy)
+                    com.yourstudio.shared.designsystem.component.SecondaryButton("Sync code", { dialog = "show" })
+                    com.yourstudio.shared.designsystem.component.SecondaryButton("Turn off", { dialog = "stop" })
+                }
+            }
+            message?.let { m -> Text(m, style = MaterialTheme.typography.bodySmall, modifier = Modifier.padding(top = 6.dp).clickable { vm.syncMessage.value = null }) }
+        }
+    }
+    when (dialog) {
+        "start", "show" -> {
+            val shown = if (dialog == "start") fresh else code.orEmpty()
+            androidx.compose.material3.AlertDialog(
+                onDismissRequest = { dialog = null },
+                title = { Text(if (dialog == "start") "Your sync code" else "Sync code") },
+                text = {
+                    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                        Text(com.yourstudio.lifeorganizer.domain.NotesSync.pretty(shown), style = MaterialTheme.typography.titleMedium.copy(fontFamily = androidx.compose.ui.text.font.FontFamily.Monospace))
+                        Text("Enter this code on your other phones with “I have a code”. Anyone with it can read your notes, and it can't be recovered: keep a copy somewhere safe.",
+                            style = MaterialTheme.typography.bodySmall, color = Portfolio.colors.textSecondary)
+                    }
+                },
+                confirmButton = {
+                    androidx.compose.material3.TextButton(onClick = { if (dialog == "start") vm.startSync(shown); dialog = null }) { Text(if (dialog == "start") "Start syncing" else "Done") }
+                },
+                dismissButton = { androidx.compose.material3.TextButton(onClick = { clipboard.setText(androidx.compose.ui.text.AnnotatedString(shown)) }) { Text("Copy") } },
+            )
+        }
+        "join" -> {
+            val valid = com.yourstudio.lifeorganizer.domain.NotesSync.normalise(typed)
+            androidx.compose.material3.AlertDialog(
+                onDismissRequest = { dialog = null },
+                title = { Text("Enter your sync code") },
+                text = {
+                    com.yourstudio.shared.designsystem.component.InputField(typed, { typed = it }, "Sync code", keyboardType = androidx.compose.ui.text.input.KeyboardType.Ascii,
+                        supporting = "From “Sync code” on your other phone. Notes on this phone are added to the synced ones.",
+                        error = if (typed.isNotBlank() && valid == null) "That code isn't complete" else null)
+                },
+                confirmButton = { androidx.compose.material3.TextButton(onClick = { valid?.let(vm::startSync); dialog = null }, enabled = valid != null) { Text("Join") } },
+                dismissButton = { androidx.compose.material3.TextButton(onClick = { dialog = null }) { Text("Cancel") } },
+            )
+        }
+        "stop" -> androidx.compose.material3.AlertDialog(
+            onDismissRequest = { dialog = null },
+            title = { Text("Turn off sync?") },
+            text = { Text("Notes stay on this phone. Changes here will no longer reach your other phones.") },
+            confirmButton = { androidx.compose.material3.TextButton(onClick = { vm.stopSync(); dialog = null }) { Text("Turn off") } },
+            dismissButton = { androidx.compose.material3.TextButton(onClick = { dialog = null }) { Text("Cancel") } },
+        )
+    }
+}
+
 // ---------------------------------------------------------------- encrypted backup
 
 @Composable
@@ -392,7 +496,7 @@ private fun NotesBackupCard(vm: NotesViewModel) {
                 Text(if (expanded) "Hide" else "Show", style = MaterialTheme.typography.labelLarge, color = Portfolio.colors.primary)
             }
             if (expanded) {
-                Text("Notes are kept on this phone only. Save a password-protected backup file, for example to Drive, and restore it on any phone.",
+                Text("Save a password-protected backup file, for example to Drive, and restore it on any phone.",
                     style = MaterialTheme.typography.bodySmall, color = Portfolio.colors.textSecondary, modifier = Modifier.padding(vertical = 6.dp))
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     com.yourstudio.shared.designsystem.component.SecondaryButton("Save backup", { password = ""; confirm = ""; asking = "export" }, enabled = !busy)

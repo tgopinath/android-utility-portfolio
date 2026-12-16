@@ -37,7 +37,7 @@ object AppModule {
         onboardingPoints = listOf(
             "Notes, to-dos, habits, a day planner and reminders",
             "QR codes, document scanning and voice notes",
-            "Everything stays on your phone — no account",
+            "No account. Notes can sync between your phones, encrypted end to end",
         ),
         privacyPolicyUrl = BuildConfig.PRIVACY_POLICY_URL.ifBlank { null },
         contactEmail = BuildConfig.CONTACT_EMAIL.ifBlank { null },

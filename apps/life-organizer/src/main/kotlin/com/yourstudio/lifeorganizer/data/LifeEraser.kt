@@ -14,11 +14,13 @@ import javax.inject.Singleton
 class LifeEraser @Inject constructor(
     private val db: LifeDatabase,
     private val files: FileStore,
+    private val sync: NotesSyncRepository,
     @ApplicationContext private val context: Context,
 ) : AppDataEraser {
     override suspend fun eraseAll() = withContext(Dispatchers.IO) {
         db.clearAllTables()
         files.deleteAll()
+        sync.disable() // forget the sync code here; notes already on the server stay for the other phones
         StickyNotesWidget().updateAll(context)
     }
 }
