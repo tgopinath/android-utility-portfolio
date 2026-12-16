@@ -18,8 +18,8 @@ android {
     namespace = "com.yourstudio.calculatorhub"
     defaultConfig {
         applicationId = "${prop("portfolio.appIdPrefix").ifBlank { "com.yourstudio" }}.$appKey"
-        versionCode = 1
-        versionName = "1.0.0"
+        versionCode = 2
+        versionName = "1.1.0"
     }
     buildTypes {
         debug {
