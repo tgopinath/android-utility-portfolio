@@ -416,3 +416,78 @@ object ProtractorMath {
     /** The angle between two arms, always 0..180. */
     fun between(a: Double, b: Double): Double = kotlin.math.abs(a - b).let { if (it > 180) 360 - it else it }
 }
+
+// ---------------------------------------------------------------- camera measure
+
+/** A point in metres in the AR world. */
+data class Vec3(val x: Double, val y: Double, val z: Double) {
+    operator fun minus(o: Vec3) = Vec3(x - o.x, y - o.y, z - o.z)
+    operator fun plus(o: Vec3) = Vec3(x + o.x, y + o.y, z + o.z)
+    fun cross(o: Vec3) = Vec3(y * o.z - z * o.y, z * o.x - x * o.z, x * o.y - y * o.x)
+    val length get() = sqrt(x * x + y * y + z * z)
+}
+
+enum class LengthUnit(val label: String) { CM("cm"), M("m"), INCH("in"), FT("ft") }
+
+object MeasureMath {
+    fun distance(a: Vec3, b: Vec3) = (a - b).length
+
+    /** Length of the path through the points, in metres. */
+    fun pathLength(points: List<Vec3>) = points.zipWithNext().sumOf { (a, b) -> distance(a, b) }
+
+    /**
+     * Area of the polygon through the points (m²), for points on one flat surface in any
+     * orientation: half the length of the summed cross products (the 3D shoelace formula).
+     */
+    fun area(points: List<Vec3>): Double {
+        if (points.size < 3) return 0.0
+        val o = points[0]
+        var s = Vec3(0.0, 0.0, 0.0)
+        for (i in 1 until points.size - 1) s += (points[i] - o).cross(points[i + 1] - o)
+        return s.length / 2
+    }
+
+    fun format(metres: Double, unit: LengthUnit): String = when (unit) {
+        LengthUnit.CM -> String.format(Locale.getDefault(), "%.1f cm", metres * 100)
+        LengthUnit.M -> String.format(Locale.getDefault(), "%.2f m", metres)
+        LengthUnit.INCH -> String.format(Locale.getDefault(), "%.1f in", metres / 0.0254)
+        LengthUnit.FT -> String.format(Locale.getDefault(), "%.2f ft", metres / 0.3048)
+    }
+
+    fun formatArea(m2: Double, unit: LengthUnit): String = when (unit) {
+        LengthUnit.CM -> String.format(Locale.getDefault(), "%.0f cm²", m2 * 10_000)
+        LengthUnit.M -> String.format(Locale.getDefault(), "%.2f m²", m2)
+        LengthUnit.INCH -> String.format(Locale.getDefault(), "%.0f in²", m2 / (0.0254 * 0.0254))
+        LengthUnit.FT -> String.format(Locale.getDefault(), "%.2f ft²", m2 / (0.3048 * 0.3048))
+    }
+
+    // ---- without AR: camera + tilt sensor ----
+
+    /**
+     * Elevation of the back camera's line of sight, in degrees (+ above the horizon, − below),
+     * from the gravity sensor (x, y, z in device axes; the camera looks along −z).
+     */
+    fun cameraElevation(gx: Float, gy: Float, gz: Float): Double {
+        val g = sqrt((gx * gx + gy * gy + gz * gz).toDouble())
+        if (g < 1e-6) return 0.0
+        return Math.toDegrees(kotlin.math.asin((-gz / g).coerceIn(-1.0, 1.0)))
+    }
+
+    /**
+     * Distance along the floor to where the camera points, holding the phone [eyeHeight] metres up
+     * and aiming at the object's base [baseElevation] degrees below the horizon: d = h / tan(θ).
+     */
+    fun groundDistance(eyeHeight: Double, baseElevation: Double): Double {
+        require(eyeHeight > 0) { "Enter how high you hold the phone" }
+        require(baseElevation < -2) { "Aim lower, at the bottom of the object where it meets the floor" }
+        return eyeHeight / kotlin.math.tan(Math.toRadians(-baseElevation))
+    }
+
+    /** Height of the object's top, aimed at [topElevation] degrees, standing [distance] metres away. */
+    fun objectHeight(eyeHeight: Double, distance: Double, topElevation: Double): Double {
+        require(topElevation in -85.0..85.0) { "Aim at the top of the object" }
+        val h = eyeHeight + distance * kotlin.math.tan(Math.toRadians(topElevation))
+        require(h > 0) { "The top must be above the base" }
+        return h
+    }
+}

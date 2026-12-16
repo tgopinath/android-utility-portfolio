@@ -48,7 +48,7 @@ class AppTest {
     private val context: Context = ApplicationProvider.getApplicationContext()
     private fun tool(id: String) = PhoneToolkitTools.all.first { it.id == id }
 
-    @Test fun catalogueHasSeventeenUniqueTools() = assertEquals(17, PhoneToolkitTools.all.map { it.id }.toSet().size)
+    @Test fun catalogueHasEighteenUniqueTools() = assertEquals(18, PhoneToolkitTools.all.map { it.id }.toSet().size)
 
     @Test fun searchAliases() {
         assertEquals("flashlight", ToolSearch.search(PhoneToolkitTools.all, "torch").first().id)

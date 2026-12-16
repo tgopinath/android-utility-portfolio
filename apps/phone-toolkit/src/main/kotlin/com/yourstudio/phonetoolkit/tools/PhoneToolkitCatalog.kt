@@ -18,6 +18,7 @@ import androidx.compose.material.icons.outlined.Wifi
 import androidx.compose.material.icons.outlined.ZoomIn
 import androidx.compose.material.icons.outlined.Sensors
 import androidx.compose.material.icons.outlined.Architecture
+import androidx.compose.material.icons.outlined.ViewInAr
 import androidx.compose.runtime.Composable
 import com.yourstudio.shared.commonui.ToolContentProvider
 import com.yourstudio.shared.commonui.ToolHost
@@ -58,6 +59,8 @@ object PhoneToolkitTools {
             keywords = listOf("level", "spirit level", "bubble", "angle", "tilt", "inclinometer")),
         ToolDefinition("metal", "Metal Detector", "Find iron, steel and magnets with the magnetic sensor", Sensors, Icons.Outlined.Sensors,
             keywords = listOf("metal", "detector", "magnet", "magnetometer", "iron", "steel", "stud finder", "µt", "emf")),
+        ToolDefinition("camerameasure", "Camera Measure", "Measure lengths, areas and heights through the camera, with AR where supported", Camera, Icons.Outlined.ViewInAr,
+            keywords = listOf("ar", "measure", "tape measure", "distance", "height", "area", "camera ruler", "length", "room size")),
         ToolDefinition("protractor", "Protractor", "Measure angles on the screen", Camera, Icons.Outlined.Architecture,
             keywords = listOf("protractor", "angle", "degree", "measure angle", "geometry")),
         ToolDefinition("compass", "Compass", "Direction and magnetic heading", Sensors, Icons.Outlined.Explore,
@@ -88,6 +91,7 @@ object PhoneToolkitContent : ToolContentProvider {
             "compass" -> CompassScreen(host)
             "metal" -> MetalDetectorScreen(host)
             "protractor" -> ProtractorScreen(host)
+            "camerameasure" -> CameraMeasureScreen(host)
             "soundmeter" -> SoundMeterScreen(host)
             "vibration" -> VibrationScreen(host)
         }

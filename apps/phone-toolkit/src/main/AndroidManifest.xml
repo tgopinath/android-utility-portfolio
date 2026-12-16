@@ -23,6 +23,8 @@
 
     <uses-feature android:name="android.hardware.camera" android:required="false" />
     <uses-feature android:name="android.hardware.camera.flash" android:required="false" />
+    <!-- Camera Measure uses ARCore when the phone supports it, and a camera + tilt method when it doesn't. -->
+    <uses-feature android:name="android.hardware.camera.ar" android:required="false" />
     <uses-feature android:name="android.hardware.microphone" android:required="false" />
     <uses-feature android:name="android.hardware.wifi" android:required="false" />
     <uses-feature android:name="android.hardware.sensor.accelerometer" android:required="false" />
@@ -54,6 +56,8 @@
         android:theme="@style/Theme.App.Starting">
 
         <meta-data android:name="google_analytics_adid_collection_enabled" android:value="false" />
+        <!-- AR is optional: the app installs on every phone and only offers AR measuring where ARCore works. -->
+        <meta-data android:name="com.google.ar.core" android:value="optional" />
 
 
         <activity
